@@ -1,0 +1,2140 @@
+/* ============================================================
+   NASUGBU AQUATICA - THEME ENGINE (theme.css)
+   Light & Dark Theme Definition & Component Overrides
+   ============================================================ */
+
+/* ── Light Theme Variables (Default) ───────────────────────── */
+:root,
+[data-theme="light"],
+[data-bs-theme="light"] {
+    --aq-bg-page: #f8fafc;
+    --aq-bg-surface: #ffffff;
+    --aq-text-main: #1e293b;
+    --aq-text-heading: #0b2447;
+    --aq-text-muted: #64748b;
+    --aq-border-subtle: rgba(11, 36, 71, 0.1);
+
+    /* Homepage Category Section */
+    --cat-sec-bg: #f1fbfc;
+    --cat-card-bg: #ffffff;
+    --cat-card-border: transparent;
+    --cat-card-shadow: 0 8px 25px rgba(11, 36, 71, 0.08);
+    --cat-icon-bg: #e0f7fa;
+    --cat-icon-color: #00a6b7;
+    --cat-heading-color: #0b2447;
+    --cat-text-color: #0b2447;
+    --cat-sub-color: #718399;
+
+    /* Homepage Featured Section */
+    --feat-sec-bg: #f3fafb;
+    --feat-card-bg: #ffffff;
+    --feat-card-border: transparent;
+    --feat-card-shadow: 0 10px 30px rgba(20, 55, 80, 0.08);
+    --feat-heading-color: #102b4c;
+    --feat-title-color: #102b4c;
+    --feat-price-color: #13568a;
+    --feat-details-border: #00a6b7;
+    --feat-details-color: #009eae;
+    --feat-details-hover-bg: #00a6b7;
+    --feat-details-hover-color: #ffffff;
+
+    /* Homepage About Section */
+    --about-sec-bg: #f8fafc;
+    --about-title-color: #0b2447;
+    --about-text-color: #475569;
+
+    /* Homepage Contact Section */
+    --contact-sec-bg: #f4f7f9;
+    --contact-title-color: #0d2137;
+    --contact-desc-color: #64748b;
+    --contact-card-bg: #ffffff;
+    --contact-card-border: transparent;
+    --contact-input-bg: #ffffff;
+    --contact-input-border: #dce3ea;
+    --contact-input-text: #1e293b;
+    --contact-label-color: #334155;
+
+    /* Theme Switch Button */
+    --switch-btn-bg: linear-gradient(135deg, #0c1929, #132e4a);
+    --switch-btn-border: #38bdf8;
+    --switch-btn-color: #ffffff;
+    --switch-btn-hover-bg: linear-gradient(135deg, #0e2240, #1a3e5e);
+    --switch-btn-hover-color: #ffffff;
+    --switch-floating-bg: rgba(255, 255, 255, 0.92);
+    --switch-floating-text: #0b2447;
+    --switch-floating-border: rgba(14, 165, 233, 0.35);
+    --switch-floating-shadow: 0 8px 24px rgba(11, 36, 71, 0.16);
+}
+
+/* ── Dark Theme Variables ─────────────────────────────────── */
+[data-theme="dark"],
+[data-bs-theme="dark"] {
+    --aq-bg-page: #071322;
+    --aq-bg-surface: #0d233e;
+    --aq-text-main: #e2e8f0;
+    --aq-text-heading: #f8fafc;
+    --aq-text-muted: #94a3b8;
+    --aq-border-subtle: rgba(56, 189, 248, 0.18);
+
+    /* Homepage Category Section */
+    --cat-sec-bg: #091a2e;
+    --cat-card-bg: #0d233e;
+    --cat-card-border: rgba(56, 189, 248, 0.18);
+    --cat-card-shadow: 0 8px 25px rgba(0, 0, 0, 0.45);
+    --cat-icon-bg: rgba(56, 189, 248, 0.16);
+    --cat-icon-color: #38bdf8;
+    --cat-heading-color: #f8fafc;
+    --cat-text-color: #ffffff;
+    --cat-sub-color: #94a3b8;
+
+    /* Homepage Featured Section */
+    --feat-sec-bg: #071526;
+    --feat-card-bg: #0d233e;
+    --feat-card-border: rgba(56, 189, 248, 0.18);
+    --feat-card-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+    --feat-heading-color: #f8fafc;
+    --feat-title-color: #f8fafc;
+    --feat-price-color: #38bdf8;
+    --feat-details-border: #38bdf8;
+    --feat-details-color: #38bdf8;
+    --feat-details-hover-bg: #38bdf8;
+    --feat-details-hover-color: #061c30;
+
+    /* Homepage About Section */
+    --about-sec-bg: #091a2e;
+    --about-title-color: #f8fafc;
+    --about-text-color: #cbd5e1;
+
+    /* Homepage Contact Section */
+    --contact-sec-bg: #071526;
+    --contact-title-color: #f8fafc;
+    --contact-desc-color: #94a3b8;
+    --contact-card-bg: #0d233e;
+    --contact-card-border: rgba(56, 189, 248, 0.2);
+    --contact-input-bg: #081628;
+    --contact-input-border: rgba(56, 189, 248, 0.28);
+    --contact-input-text: #f8fafc;
+    --contact-label-color: #cbd5e1;
+
+    /* Theme Switch Button */
+    --switch-btn-bg: linear-gradient(135deg, #0c1929, #132e4a);
+    --switch-btn-border: #38bdf8;
+    --switch-btn-color: #38bdf8;
+    --switch-btn-hover-bg: linear-gradient(135deg, #0e2240, #1a3e5e);
+    --switch-btn-hover-color: #7dd3fc;
+    --switch-floating-bg: rgba(13, 35, 62, 0.94);
+    --switch-floating-text: #f8fafc;
+    --switch-floating-border: rgba(56, 189, 248, 0.45);
+    --switch-floating-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+/* ── Global Smooth Theme Transition ──────────────────────── */
+body {
+    background-color: var(--aq-bg-page) !important;
+    color: var(--aq-text-main) !important;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* ── Separate Light & Dark Mode Segmented Toggle ─────────────────────── */
+.theme-mode-toggle {
+    display: inline-flex;
+    align-items: center;
+    position: relative;
+    padding: 3px;
+    gap: 4px;
+    border-radius: 9999px;
+    background: rgba(15, 23, 42, 0.08);
+    border: 1.5px solid rgba(15, 23, 42, 0.12);
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.06);
+    user-select: none;
+    transition: all 0.25s ease;
+    vertical-align: middle;
+}
+
+[data-theme="dark"] .theme-mode-toggle {
+    background: rgba(15, 23, 42, 0.65);
+    border-color: rgba(56, 189, 248, 0.35);
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.3), 0 0 10px rgba(56, 189, 248, 0.12);
+}
+
+/* Individual Mode Buttons */
+.theme-mode-option {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    border-radius: 9999px;
+    border: none;
+    outline: none;
+    padding: 0;
+    margin: 0;
+    cursor: pointer;
+    background: transparent;
+    color: #64748b;
+    font-size: 0.95rem;
+    position: relative;
+    z-index: 1;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    text-decoration: none;
+    line-height: 1;
+}
+
+.theme-mode-option i {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.theme-mode-option:hover {
+    color: #0f172a;
+    transform: scale(1.08);
+}
+
+[data-theme="dark"] .theme-mode-option {
+    color: #94a3b8;
+}
+
+[data-theme="dark"] .theme-mode-option:hover {
+    color: #e2e8f0;
+}
+
+/* Active Light Mode Option (Sun active) */
+.theme-mode-light.is-active {
+    background: linear-gradient(135deg, #f59e0b, #fbbf24) !important;
+    color: #ffffff !important;
+    box-shadow: 0 2px 8px rgba(245, 158, 11, 0.45) !important;
+}
+
+.theme-mode-light.is-active i {
+    transform: rotate(15deg) scale(1.1);
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.25));
+}
+
+/* Active Dark Mode Option (Moon active) */
+.theme-mode-dark.is-active {
+    background: linear-gradient(135deg, #0284c7, #38bdf8) !important;
+    color: #ffffff !important;
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.55), 0 2px 8px rgba(0, 0, 0, 0.3) !important;
+}
+
+.theme-mode-dark.is-active i {
+    transform: rotate(-10deg) scale(1.1);
+    filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.4));
+}
+
+/* ── Context 1: Customer Navbar (.theme-mode-toggle-nav) ── */
+.theme-mode-toggle-nav {
+    background: rgba(255, 255, 255, 0.12);
+    border: 1.5px solid rgba(56, 189, 248, 0.35);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    padding: 3px;
+    gap: 3px;
+}
+
+.theme-mode-toggle-nav .theme-mode-option {
+    width: 30px;
+    height: 30px;
+    min-width: 30px;
+    font-size: 0.9rem;
+    color: rgba(255, 255, 255, 0.75);
+}
+
+.theme-mode-toggle-nav .theme-mode-option:hover {
+    color: #ffffff;
+}
+
+[data-theme="dark"] .theme-mode-toggle-nav {
+    background: rgba(8, 20, 36, 0.85);
+    border-color: rgba(56, 189, 248, 0.45);
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.2), inset 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+/* ── Context 2: Admin Dashboard Topbar (.theme-mode-toggle-admin) ── */
+.theme-mode-toggle-admin {
+    background: rgba(255, 255, 255, 0.85);
+    border: 1.5px solid rgba(14, 165, 233, 0.35);
+    box-shadow: 0 2px 8px rgba(11, 36, 71, 0.06);
+    padding: 3px;
+    gap: 4px;
+}
+
+.theme-mode-toggle-admin .theme-mode-option {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    font-size: 0.95rem;
+    color: #475569;
+}
+
+.theme-mode-toggle-admin .theme-mode-option:hover {
+    color: #0b2447;
+}
+
+[data-theme="dark"] .theme-mode-toggle-admin {
+    background: rgba(13, 30, 51, 0.9);
+    border-color: rgba(56, 189, 248, 0.45);
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.2);
+}
+
+[data-theme="dark"] .theme-mode-toggle-admin .theme-mode-option {
+    color: #94a3b8;
+}
+
+[data-theme="dark"] .theme-mode-toggle-admin .theme-mode-option:hover {
+    color: #ffffff;
+}
+
+/* ── Context 3: Floating Widgets (Homepage & Auth / Login Page) ── */
+.theme-mode-toggle-floating {
+    padding: 4px;
+    gap: 4px;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1.5px solid rgba(100, 116, 139, 0.25);
+    box-shadow: 0 8px 24px rgba(11, 36, 71, 0.15);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+}
+
+.theme-mode-toggle-floating .theme-mode-option {
+    width: auto;
+    height: 34px;
+    min-width: 34px;
+    padding: 0 12px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #334155;
+    letter-spacing: 0.2px;
+}
+
+.theme-mode-toggle-floating .theme-mode-option:hover {
+    color: #0b2447;
+}
+
+[data-theme="dark"] .theme-mode-toggle-floating {
+    background: rgba(13, 30, 51, 0.94);
+    border-color: rgba(56, 189, 248, 0.45);
+    box-shadow: 0 0 18px rgba(56, 189, 248, 0.2), 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+[data-theme="dark"] .theme-mode-toggle-floating .theme-mode-option {
+    color: #cbd5e1;
+}
+
+[data-theme="dark"] .theme-mode-toggle-floating .theme-mode-option:hover {
+    color: #ffffff;
+}
+
+/* ── Navbar Switch Button ────────────────────────────────── */
+.theme-toggle-btn {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--switch-btn-bg);
+    border: 2px solid var(--switch-btn-border);
+    color: var(--switch-btn-color);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 1.15rem;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    outline: none;
+    user-select: none;
+    text-decoration: none;
+}
+
+.theme-toggle-btn:hover {
+    background: var(--switch-btn-hover-bg);
+    color: var(--switch-btn-hover-color);
+    transform: translateY(-3px) rotate(15deg);
+    box-shadow: 0 5px 15px rgba(56, 189, 248, 0.45);
+}
+
+.theme-toggle-btn:active {
+    transform: translateY(-1px) scale(0.95);
+}
+
+.theme-toggle-btn i {
+    transition: transform 0.35s ease, opacity 0.25s ease;
+}
+
+/* ── Floating Homepage Theme Switcher Widget ─────────────── */
+.aquatica-theme-switcher {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 1040;
+    transition: transform 0.3s ease, opacity 0.3s ease;
+}
+
+.theme-floating-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 16px 8px 10px;
+    border-radius: 50px;
+    background: var(--switch-floating-bg);
+    border: 1.5px solid var(--switch-floating-border);
+    color: var(--switch-floating-text);
+    box-shadow: var(--switch-floating-shadow);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.88rem;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    user-select: none;
+    outline: none;
+}
+
+.theme-floating-btn:hover {
+    transform: translateY(-3px) scale(1.03);
+    border-color: #38bdf8;
+    box-shadow: 0 10px 25px rgba(56, 189, 248, 0.35);
+}
+
+.theme-floating-btn:active {
+    transform: translateY(-1px) scale(0.98);
+}
+
+.theme-switch-slider {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #0284c7, #38bdf8);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    font-size: 1.05rem;
+    box-shadow: 0 2px 8px rgba(2, 132, 199, 0.4);
+    transition: transform 0.4s ease, background 0.4s ease;
+}
+
+.aquatica-theme-switcher.is-dark .theme-switch-slider {
+    background: linear-gradient(135deg, #f59e0b, #fbbf24);
+    color: #0b1727;
+    box-shadow: 0 2px 8px rgba(245, 158, 11, 0.5);
+    transform: rotate(360deg);
+}
+
+/* ── Dark Theme Section Overrides ────────────────────────── */
+
+/* 1. Category Section */
+[data-theme="dark"] .category-section {
+    background-color: var(--cat-sec-bg) !important;
+}
+
+[data-theme="dark"] .category-heading {
+    color: var(--cat-heading-color) !important;
+}
+
+[data-theme="dark"] .category-card {
+    background: var(--cat-card-bg) !important;
+    border: 1px solid var(--cat-card-border) !important;
+    box-shadow: var(--cat-card-shadow) !important;
+}
+
+[data-theme="dark"] .category-card:hover {
+    box-shadow: 0 14px 35px rgba(0, 0, 0, 0.6) !important;
+    border-color: rgba(56, 189, 248, 0.4) !important;
+}
+
+[data-theme="dark"] .category-info {
+    background: var(--cat-card-bg) !important;
+}
+
+[data-theme="dark"] .category-text h6 {
+    color: var(--cat-text-color) !important;
+}
+
+[data-theme="dark"] .category-text small {
+    color: var(--cat-sub-color) !important;
+}
+
+[data-theme="dark"] .category-icon-box {
+    background: var(--cat-icon-bg) !important;
+    color: var(--cat-icon-color) !important;
+}
+
+
+/* 2. Featured Products Section */
+[data-theme="dark"] .featured-section {
+    background-color: var(--feat-sec-bg) !important;
+}
+
+[data-theme="dark"] .featured-heading h2 {
+    color: var(--feat-heading-color) !important;
+}
+
+[data-theme="dark"] .featured-card {
+    background: var(--feat-card-bg) !important;
+    border: 1px solid var(--feat-card-border) !important;
+    box-shadow: var(--feat-card-shadow) !important;
+}
+
+[data-theme="dark"] .featured-card:hover {
+    box-shadow: 0 16px 38px rgba(0, 0, 0, 0.65) !important;
+    border-color: rgba(56, 189, 248, 0.4) !important;
+}
+
+[data-theme="dark"] .featured-info {
+    background: var(--feat-card-bg) !important;
+}
+
+[data-theme="dark"] .featured-info h5 {
+    color: var(--feat-title-color) !important;
+}
+
+[data-theme="dark"] .product-price {
+    color: var(--feat-price-color) !important;
+}
+
+[data-theme="dark"] .btn-view-details {
+    color: var(--feat-details-color) !important;
+    border-color: var(--feat-details-border) !important;
+}
+
+[data-theme="dark"] .btn-view-details:hover {
+    background: var(--feat-details-hover-bg) !important;
+    color: var(--feat-details-hover-color) !important;
+}
+
+[data-theme="dark"] .btn-view-all {
+    color: #38bdf8 !important;
+    border-color: #38bdf8 !important;
+}
+
+[data-theme="dark"] .btn-view-all:hover {
+    background: #38bdf8 !important;
+    color: #061c30 !important;
+}
+
+[data-theme="dark"] .featured-image img.contain {
+    background: #081628 !important;
+}
+
+/* 3. About Section */
+[data-theme="dark"] #about,
+[data-theme="dark"] section#about.bg-body-tertiary {
+    background-color: var(--about-sec-bg) !important;
+}
+
+[data-theme="dark"] #about .section-title {
+    color: var(--about-title-color) !important;
+}
+
+[data-theme="dark"] #about .text-body-secondary {
+    color: var(--about-text-color) !important;
+}
+
+/* 4. Contact Us Section */
+[data-theme="dark"] #contact {
+    background-color: var(--contact-sec-bg) !important;
+}
+
+[data-theme="dark"] #contact h2 {
+    color: var(--contact-title-color) !important;
+}
+
+[data-theme="dark"] #contact .text-muted {
+    color: var(--contact-desc-color) !important;
+}
+
+[data-theme="dark"] #contact .col-lg-7.bg-white {
+    background-color: var(--contact-card-bg) !important;
+    border: 1px solid var(--contact-card-border);
+}
+
+[data-theme="dark"] #contact h4 {
+    color: var(--contact-title-color) !important;
+}
+
+[data-theme="dark"] #contact label.form-label {
+    color: var(--contact-label-color) !important;
+}
+
+[data-theme="dark"] #contact .form-control {
+    background-color: var(--contact-input-bg) !important;
+    border-color: var(--contact-input-border) !important;
+    color: var(--contact-input-text) !important;
+}
+
+[data-theme="dark"] #contact .form-control:focus {
+    background-color: #0b1a2d !important;
+    border-color: #38bdf8 !important;
+    box-shadow: 0 0 0 0.25rem rgba(56, 189, 248, 0.25) !important;
+}
+
+[data-theme="dark"] #contact .form-control::placeholder {
+    color: #64748b !important;
+}
+
+/* 5. Footer subtle theme adjustment */
+[data-theme="dark"] footer.footer,
+[data-theme="dark"] footer {
+    background: #05101d !important;
+    border-top: 1px solid rgba(56, 189, 248, 0.15);
+}
+
+/* 6. General text & card utilities */
+[data-theme="dark"] .bg-white {
+    background-color: var(--aq-bg-surface) !important;
+}
+
+[data-theme="dark"] .text-dark {
+    color: var(--aq-text-heading) !important;
+}
+
+
+/* ============================================================
+   7. Authentication Pages Theme Support (Login & Register)
+   ============================================================ */
+.auth-theme-toggle {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    z-index: 1050;
+}
+
+/* Auth page floating toggle – light mode: frosted white pill */
+.auth-theme-toggle .theme-floating-btn {
+    background: rgba(255, 255, 255, 0.92) !important;
+    border: 2px solid rgba(100, 116, 139, 0.2) !important;
+    color: #334155 !important;
+    box-shadow: 0 4px 16px rgba(51, 65, 85, 0.12) !important;
+}
+
+.auth-theme-toggle .theme-floating-btn:hover {
+    background: rgba(255, 255, 255, 1) !important;
+    border-color: #64748b !important;
+    box-shadow: 0 6px 20px rgba(51, 65, 85, 0.2) !important;
+}
+
+.auth-theme-toggle .theme-switch-slider {
+    background: linear-gradient(135deg, #475569, #334155) !important;
+    color: #ffffff !important;
+    box-shadow: 0 2px 8px rgba(51, 65, 85, 0.35) !important;
+}
+
+/* Auth page floating toggle – dark mode: navy pill with cyan accent */
+[data-theme="dark"] .auth-theme-toggle .theme-floating-btn {
+    background: rgba(13, 30, 51, 0.94) !important;
+    border: 2px solid rgba(56, 189, 248, 0.4) !important;
+    color: #f1f5f9 !important;
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.15), 0 4px 16px rgba(0, 0, 0, 0.4) !important;
+}
+
+[data-theme="dark"] .auth-theme-toggle .theme-floating-btn:hover {
+    border-color: #38bdf8 !important;
+    box-shadow: 0 0 20px rgba(56, 189, 248, 0.3), 0 6px 20px rgba(0, 0, 0, 0.5) !important;
+}
+
+[data-theme="dark"] .auth-theme-toggle .theme-switch-slider {
+    background: linear-gradient(135deg, #0284c7, #38bdf8) !important;
+    color: #ffffff !important;
+    box-shadow: 0 2px 8px rgba(56, 189, 248, 0.5) !important;
+}
+
+[data-theme="dark"] body.auth-body,
+[data-theme="dark"] body:has(.auth-box) {
+    background-color: #071322 !important;
+    color: #e2e8f0 !important;
+}
+
+[data-theme="dark"] .auth-box {
+    background-color: #0d1e33 !important;
+    border: 1px solid rgba(56, 189, 248, 0.22) !important;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5) !important;
+}
+
+[data-theme="dark"] .auth-brand h2 {
+    color: #f1f5f9 !important;
+}
+
+[data-theme="dark"] .auth-brand p {
+    color: #94a3b8 !important;
+}
+
+[data-theme="dark"] .auth-tab {
+    background: #142840 !important;
+    color: #94a3b8 !important;
+    border: 1px solid #1e3a5f !important;
+}
+
+[data-theme="dark"] .auth-tab:hover {
+    background: #1c3656 !important;
+    color: #ffffff !important;
+}
+
+[data-theme="dark"] .auth-tab.active {
+    background: linear-gradient(135deg, #0ea5a8 0%, #0284c7 100%) !important;
+    color: #ffffff !important;
+    border-color: transparent !important;
+    box-shadow: 0 4px 14px rgba(14, 165, 168, 0.4) !important;
+}
+
+[data-theme="dark"] .form-group label {
+    color: #cbd5e1 !important;
+}
+
+[data-theme="dark"] .form-group input {
+    background-color: #142840 !important;
+    border: 1px solid #23436b !important;
+    color: #f1f5f9 !important;
+}
+
+[data-theme="dark"] .form-group input:focus {
+    background-color: #183150 !important;
+    border-color: #38bdf8 !important;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25) !important;
+}
+
+[data-theme="dark"] .form-group input::placeholder {
+    color: #64748b !important;
+}
+
+[data-theme="dark"] .demo-accounts {
+    background-color: #112338 !important;
+    border: 1px solid #1e3a5f !important;
+    color: #94a3b8 !important;
+}
+
+[data-theme="dark"] .demo-accounts strong {
+    color: #38bdf8 !important;
+}
+
+[data-theme="dark"] .demo-accounts p {
+    color: #cbd5e1 !important;
+}
+
+[data-theme="dark"] .demo-accounts b {
+    color: #f1f5f9 !important;
+}
+
+/* ============================================================
+   8. Admin Dashboard & Admin Management System Theme Support
+   ============================================================ */
+:root,
+[data-theme="light"] {
+    --adm-navy: #071d32;
+    --adm-navy-dark: #051525;
+    --adm-navy-light: #0d2946;
+    --adm-bg: #eef4f8;
+    --adm-card-bg: #ffffff;
+    --adm-text-main: #13283b;
+    --adm-text-muted: #64748b;
+    --adm-border: #e2e8f0;
+    --adm-shadow: 0 8px 24px rgba(15, 38, 62, 0.05);
+}
+
+[data-theme="dark"] {
+    --adm-navy: #ffffff;
+    --adm-navy-dark: #071322;
+    --adm-navy-light: #162a42;
+    --adm-bg: #071322;
+    --adm-card-bg: #0d1e33;
+    --adm-text-main: #f1f5f9;
+    --adm-text-muted: #94a3b8;
+    --adm-border: #1e3a5f;
+    --adm-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+[data-theme="dark"] body.admin-body {
+    background-color: #071322 !important;
+    color: #f1f5f9 !important;
+}
+
+/* Admin Section Headings */
+.admin-section-title {
+    color: var(--adm-navy);
+}
+
+[data-theme="dark"] .admin-section-title {
+    color: #ffffff !important;
+}
+
+[data-theme="light"] .admin-section-title,
+:root:not([data-theme="dark"]) .admin-section-title {
+    color: #071d32 !important;
+}
+
+/* ── 8.1 Sidebar Light & Dark Mode ────────────────────────── */
+[data-theme="light"] .admin-sidebar,
+:root:not([data-theme="dark"]) .admin-sidebar {
+    background: #ffffff !important;
+    border-right: 1px solid #e2e8f0 !important;
+    color: #475569 !important;
+    box-shadow: 2px 0 16px rgba(15, 38, 62, 0.04) !important;
+}
+
+[data-theme="light"] .sidebar-brand,
+:root:not([data-theme="dark"]) .sidebar-brand {
+    border-bottom: 1px solid #f1f5f9 !important;
+}
+
+[data-theme="light"] .sidebar-brand-title,
+:root:not([data-theme="dark"]) .sidebar-brand-title {
+    color: #071d32 !important;
+}
+
+[data-theme="light"] .sidebar-brand-badge,
+:root:not([data-theme="dark"]) .sidebar-brand-badge {
+    color: var(--adm-teal) !important;
+}
+
+[data-theme="light"] .sidebar-label,
+:root:not([data-theme="dark"]) .sidebar-label {
+    color: #64748b !important;
+}
+
+[data-theme="light"] .sidebar-nav-item,
+:root:not([data-theme="dark"]) .sidebar-nav-item {
+    color: #475569 !important;
+}
+
+[data-theme="light"] .sidebar-nav-item i,
+:root:not([data-theme="dark"]) .sidebar-nav-item i {
+    color: #64748b !important;
+}
+
+[data-theme="light"] .sidebar-nav-item:hover,
+:root:not([data-theme="dark"]) .sidebar-nav-item:hover {
+    background: #f1f5f9 !important;
+    color: #071d32 !important;
+}
+
+[data-theme="light"] .sidebar-nav-item:hover i,
+:root:not([data-theme="dark"]) .sidebar-nav-item:hover i {
+    color: var(--adm-teal) !important;
+}
+
+[data-theme="light"] .sidebar-nav-item.active,
+:root:not([data-theme="dark"]) .sidebar-nav-item.active {
+    background: linear-gradient(110deg, var(--adm-teal) 0%, var(--adm-teal-dark) 100%) !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 14px rgba(14, 165, 168, 0.35) !important;
+}
+
+[data-theme="light"] .sidebar-nav-item.active i,
+:root:not([data-theme="dark"]) .sidebar-nav-item.active i {
+    color: #ffffff !important;
+}
+
+[data-theme="light"] .sidebar-footer,
+:root:not([data-theme="dark"]) .sidebar-footer {
+    border-top: 1px solid #f1f5f9 !important;
+    color: #64748b !important;
+}
+
+[data-theme="dark"] .admin-sidebar {
+    background: linear-gradient(180deg, #091a2e 0%, #06111e 100%) !important;
+    border-right: 1px solid #162a42 !important;
+    color: rgba(255, 255, 255, 0.75) !important;
+    box-shadow: 2px 0 20px rgba(0, 0, 0, 0.5) !important;
+}
+
+[data-theme="dark"] .sidebar-brand {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+[data-theme="dark"] .sidebar-brand-title {
+    color: #ffffff !important;
+}
+
+[data-theme="dark"] .sidebar-brand-badge {
+    color: var(--adm-cyan) !important;
+}
+
+[data-theme="dark"] .sidebar-label {
+    color: #627b93 !important;
+}
+
+[data-theme="dark"] .sidebar-nav-item {
+    color: rgba(255, 255, 255, 0.75) !important;
+}
+
+[data-theme="dark"] .sidebar-nav-item i {
+    color: rgba(255, 255, 255, 0.6) !important;
+}
+
+[data-theme="dark"] .sidebar-nav-item:hover {
+    background: rgba(255, 255, 255, 0.08) !important;
+    color: #ffffff !important;
+}
+
+[data-theme="dark"] .sidebar-nav-item:hover i {
+    color: var(--adm-cyan) !important;
+}
+
+[data-theme="dark"] .sidebar-nav-item.active {
+    background: linear-gradient(110deg, var(--adm-teal) 0%, var(--adm-teal-dark) 100%) !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 14px rgba(14, 165, 168, 0.35) !important;
+}
+
+[data-theme="dark"] .sidebar-nav-item.active i {
+    color: #ffffff !important;
+}
+
+[data-theme="dark"] .sidebar-footer {
+    border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+    color: #5d758b !important;
+}
+
+/* Admin Topbar */
+[data-theme="dark"] .admin-topbar .page-title {
+    color: #f1f5f9 !important;
+}
+
+@media (max-width: 768px) {
+    [data-theme="dark"] .admin-topbar {
+        background: #091a2e !important;
+        border-bottom: 1px solid #162a42 !important;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45) !important;
+    }
+
+    [data-theme="dark"] .btn-menu-toggle {
+        background: #0d1e33 !important;
+        color: #38bdf8 !important;
+        border: 1px solid #1e3a5f !important;
+    }
+
+    [data-theme="dark"] .btn-menu-toggle:active {
+        background: #162a42 !important;
+    }
+}
+
+[data-theme="dark"] .btn-icon-top {
+    background: #0d1e33 !important;
+    border-color: #1e3a5f !important;
+    color: #cbd5e1 !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3) !important;
+}
+
+[data-theme="dark"] .btn-icon-top:hover {
+    background: #162a42 !important;
+    border-color: #38bdf8 !important;
+    color: #38bdf8 !important;
+}
+
+[data-theme="dark"] .btn-icon-top .badge-count {
+    border-color: #0d1e33 !important;
+}
+
+/* ── Dynamic Sun / Moon Theme Toggle Button ────────────────────────────── */
+.d-none {
+    display: none !important;
+}
+
+@keyframes themeIconSwitch {
+    0% {
+        transform: rotate(0deg) scale(0.65);
+        opacity: 0.3;
+    }
+    55% {
+        transform: rotate(200deg) scale(1.18);
+        opacity: 0.9;
+    }
+    100% {
+        transform: rotate(360deg) scale(1);
+        opacity: 1;
+    }
+}
+
+.theme-icon-spin {
+    animation: themeIconSwitch 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+/* Base / Light Mode: Crisp button with glowing golden-amber sun icon */
+.theme-toggle-btn,
+.btn-icon-top.theme-toggle-btn,
+.icon-btn.theme-toggle-btn,
+[data-theme="light"] .theme-toggle-btn,
+[data-theme="light"] .btn-icon-top.theme-toggle-btn,
+[data-theme="light"] .icon-btn.theme-toggle-btn {
+    border-radius: 50% !important;
+    background: rgba(255, 255, 255, 0.16) !important;
+    border: 1.5px solid rgba(245, 158, 11, 0.45) !important;
+    color: #f59e0b !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 0 !important;
+    cursor: pointer !important;
+    box-shadow: 0 2px 10px rgba(245, 158, 11, 0.2), 0 1px 4px rgba(0, 0, 0, 0.1) !important;
+    transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    text-decoration: none !important;
+    outline: none !important;
+    user-select: none !important;
+    flex-shrink: 0 !important;
+}
+
+/* Admin Dashboard Topbar light mode override */
+.btn-icon-top.theme-toggle-btn,
+[data-theme="light"] .btn-icon-top.theme-toggle-btn {
+    width: 42px !important;
+    height: 42px !important;
+    font-size: 1.2rem !important;
+    background: #ffffff !important;
+    border: 1.5px solid rgba(245, 158, 11, 0.45) !important;
+    box-shadow: 0 2px 8px rgba(245, 158, 11, 0.15) !important;
+}
+
+.icon-btn.theme-toggle-btn {
+    width: 40px !important;
+    height: 40px !important;
+    font-size: 1.15rem !important;
+}
+
+.theme-toggle-btn:hover,
+.btn-icon-top.theme-toggle-btn:hover,
+.icon-btn.theme-toggle-btn:hover,
+[data-theme="light"] .theme-toggle-btn:hover,
+[data-theme="light"] .btn-icon-top.theme-toggle-btn:hover,
+[data-theme="light"] .icon-btn.theme-toggle-btn:hover {
+    background: rgba(255, 255, 255, 0.25) !important;
+    border-color: #f59e0b !important;
+    color: #d97706 !important;
+    transform: translateY(-2px) scale(1.08) !important;
+    box-shadow: 0 4px 16px rgba(245, 158, 11, 0.4) !important;
+}
+
+.btn-icon-top.theme-toggle-btn:hover,
+[data-theme="light"] .btn-icon-top.theme-toggle-btn:hover {
+    background: #fffbeb !important;
+}
+
+.theme-toggle-icon.bi-sun-fill,
+.theme-toggle-btn .theme-icon-light {
+    color: #f59e0b !important;
+    filter: drop-shadow(0 0 5px rgba(245, 158, 11, 0.55));
+}
+
+/* Dark Mode: Deep oceanic navy with radiant cyan moon icon */
+[data-theme="dark"] .theme-toggle-btn,
+[data-theme="dark"] .btn-icon-top.theme-toggle-btn,
+[data-theme="dark"] .icon-btn.theme-toggle-btn {
+    background: linear-gradient(135deg, #0c1929, #132e4a) !important;
+    border: 1.5px solid rgba(56, 189, 248, 0.5) !important;
+    color: #38bdf8 !important;
+    box-shadow: 0 0 14px rgba(56, 189, 248, 0.28), 0 2px 8px rgba(0, 0, 0, 0.4) !important;
+}
+
+[data-theme="dark"] .theme-toggle-btn:hover,
+[data-theme="dark"] .btn-icon-top.theme-toggle-btn:hover,
+[data-theme="dark"] .icon-btn.theme-toggle-btn:hover {
+    background: linear-gradient(135deg, #0e2240, #1a3e5e) !important;
+    border-color: #38bdf8 !important;
+    color: #7dd3fc !important;
+    transform: translateY(-2px) scale(1.08) !important;
+    box-shadow: 0 0 20px rgba(56, 189, 248, 0.5), 0 4px 14px rgba(0, 0, 0, 0.5) !important;
+}
+
+.theme-toggle-icon.bi-moon-stars-fill,
+[data-theme="dark"] .theme-toggle-btn .theme-icon-dark {
+    color: #38bdf8 !important;
+    filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.65));
+}
+
+.theme-toggle-btn:active,
+.btn-icon-top.theme-toggle-btn:active,
+.icon-btn.theme-toggle-btn:active {
+    transform: translateY(0) scale(0.95) !important;
+}
+
+/* ── Floating Theme Toggle Pill (Auth Pages & Homepage Widget) ───────── */
+.theme-floating-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    padding: 6px 16px 6px 6px !important;
+    border-radius: 9999px !important;
+    background: rgba(255, 255, 255, 0.94) !important;
+    border: 1.5px solid rgba(245, 158, 11, 0.4) !important;
+    color: #0b2447 !important;
+    box-shadow: 0 6px 20px rgba(11, 36, 71, 0.12) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+    cursor: pointer !important;
+    font-family: inherit !important;
+    font-size: 0.88rem !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.2px !important;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    user-select: none !important;
+    outline: none !important;
+    text-decoration: none !important;
+}
+
+.theme-floating-btn:hover {
+    transform: translateY(-2px) scale(1.03) !important;
+    border-color: #f59e0b !important;
+    box-shadow: 0 8px 24px rgba(245, 158, 11, 0.28) !important;
+}
+
+.theme-icon-circle {
+    width: 32px !important;
+    height: 32px !important;
+    border-radius: 50% !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: linear-gradient(135deg, #f59e0b, #fbbf24) !important;
+    color: #ffffff !important;
+    font-size: 1.05rem !important;
+    box-shadow: 0 2px 8px rgba(245, 158, 11, 0.4) !important;
+    transition: transform 0.35s ease, background 0.35s ease, box-shadow 0.35s ease !important;
+    flex-shrink: 0 !important;
+}
+
+.theme-icon-circle i {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    color: #ffffff !important;
+}
+
+/* Dark mode overrides for floating toggle */
+[data-theme="dark"] .theme-floating-btn {
+    background: rgba(13, 30, 51, 0.94) !important;
+    border-color: rgba(56, 189, 248, 0.45) !important;
+    color: #f8fafc !important;
+    box-shadow: 0 0 16px rgba(56, 189, 248, 0.2), 0 8px 24px rgba(0, 0, 0, 0.5) !important;
+}
+
+[data-theme="dark"] .theme-floating-btn:hover {
+    border-color: #38bdf8 !important;
+    box-shadow: 0 0 24px rgba(56, 189, 248, 0.4), 0 10px 28px rgba(0, 0, 0, 0.6) !important;
+}
+
+[data-theme="dark"] .theme-icon-circle {
+    background: linear-gradient(135deg, #0284c7, #38bdf8) !important;
+    color: #ffffff !important;
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.55), 0 2px 8px rgba(0, 0, 0, 0.3) !important;
+}
+
+.theme-floating-btn:active {
+    transform: translateY(0) scale(0.97) !important;
+}
+
+[data-theme="dark"] .user-profile-pill {
+    background: #0d1e33 !important;
+    border-color: #1e3a5f !important;
+    color: #f1f5f9 !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3) !important;
+}
+
+[data-theme="dark"] .user-profile-pill:hover {
+    background: #162a42 !important;
+    border-color: #38bdf8 !important;
+}
+
+[data-theme="dark"] .user-name-text {
+    color: #f1f5f9 !important;
+}
+
+
+/* KPI Cards */
+[data-theme="dark"] .kpi-card {
+    background: #0d1e33 !important;
+    border: 1px solid #1e3a5f !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35) !important;
+}
+
+[data-theme="dark"] .kpi-card:hover {
+    border-color: rgba(56, 189, 248, 0.4) !important;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5) !important;
+}
+
+[data-theme="dark"] .kpi-value {
+    color: #f1f5f9 !important;
+}
+
+[data-theme="dark"] .kpi-label {
+    color: #94a3b8 !important;
+}
+
+[data-theme="dark"] .kpi-icon-sales {
+    background: rgba(16, 185, 129, 0.16) !important;
+    color: #34d399 !important;
+}
+
+[data-theme="dark"] .kpi-icon-orders {
+    background: rgba(56, 189, 248, 0.16) !important;
+    color: #38bdf8 !important;
+}
+
+[data-theme="dark"] .kpi-icon-customers {
+    background: rgba(16, 185, 129, 0.16) !important;
+    color: #34d399 !important;
+}
+
+[data-theme="dark"] .kpi-icon-products {
+    background: rgba(6, 182, 212, 0.16) !important;
+    color: #22d3ee !important;
+}
+
+[data-theme="dark"] .kpi-icon-warning {
+    background: rgba(245, 158, 11, 0.18) !important;
+    color: #fbbf24 !important;
+}
+
+/* Admin Card & Containers */
+[data-theme="dark"] .admin-card {
+    background: #0d1e33 !important;
+    border: 1px solid #1e3a5f !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35) !important;
+}
+
+[data-theme="dark"] .card-title-main {
+    color: #f1f5f9 !important;
+}
+
+[data-theme="dark"] .card-link-action {
+    color: #38bdf8 !important;
+}
+
+[data-theme="dark"] .select-filter-pill {
+    background: #142840 !important;
+    border-color: #23436b !important;
+    color: #cbd5e1 !important;
+}
+
+[data-theme="dark"] .select-filter-pill:focus {
+    border-color: #38bdf8 !important;
+}
+
+/* ── 8.4 Product View Boxes (admin/products/manage_products.php) */
+[data-theme="dark"] .prod-kpi-chip {
+    background: #0d1e33 !important;
+    border-color: #1e3a5f !important;
+    color: #cbd5e1 !important;
+}
+
+[data-theme="dark"] .prod-kpi-chip .chip-num {
+    background: #162a42 !important;
+    color: #f1f5f9 !important;
+}
+
+[data-theme="dark"] .prod-kpi-chip:hover,
+[data-theme="dark"] .prod-kpi-chip.active {
+    background: #142840 !important;
+    border-color: #0ea5a8 !important;
+    color: #38bdf8 !important;
+}
+
+[data-theme="dark"] .product-toolbar-card {
+    background: #0d1e33 !important;
+    border-color: #1e3a5f !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35) !important;
+}
+
+[data-theme="dark"] .search-input-box i {
+    color: #94a3b8 !important;
+}
+
+[data-theme="dark"] .search-input-box input {
+    background: #142840 !important;
+    border-color: #23436b !important;
+    color: #f1f5f9 !important;
+}
+
+[data-theme="dark"] .search-input-box input::placeholder {
+    color: #64748b !important;
+}
+
+[data-theme="dark"] .search-input-box input:focus {
+    background: #183150 !important;
+    border-color: #38bdf8 !important;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25) !important;
+}
+
+[data-theme="dark"] .select-filter-custom {
+    background-color: #142840 !important;
+    border-color: #23436b !important;
+    color: #f1f5f9 !important;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%2394a3b8' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e") !important;
+}
+
+[data-theme="dark"] .select-filter-custom:focus {
+    background-color: #183150 !important;
+    border-color: #38bdf8 !important;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25) !important;
+}
+
+[data-theme="dark"] .product-table-card {
+    background: #0d1e33 !important;
+    border-color: #1e3a5f !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35) !important;
+}
+
+[data-theme="dark"] .product-table th {
+    background: #112338 !important;
+    color: #94a3b8 !important;
+    border-bottom: 1px solid #1e3a5f !important;
+}
+
+[data-theme="dark"] .product-table td {
+    color: #e2e8f0 !important;
+    border-bottom: 1px solid #162a42 !important;
+}
+
+[data-theme="dark"] .product-table tbody tr:hover,
+[data-theme="dark"] .product-table tbody tr:hover td {
+    background-color: #f8fafc !important;
+    color: #0f172a !important;
+}
+
+[data-theme="dark"] .product-table tbody tr:hover .prod-title-link {
+    color: #0f172a !important;
+}
+
+[data-theme="dark"] .product-table tbody tr:hover .prod-cat-text {
+    color: #334155 !important;
+}
+
+[data-theme="dark"] .product-table tbody tr:hover .prod-stock-wrap {
+    color: #0f172a !important;
+}
+
+[data-theme="dark"] .product-table tbody tr:hover .prod-code-text {
+    color: #475569 !important;
+}
+
+[data-theme="dark"] .product-table tbody tr:hover .prod-price-text {
+    color: #0284c7 !important;
+}
+
+[data-theme="dark"] .product-table tbody tr.row-inactive td {
+    background-color: rgba(15, 23, 42, 0.4) !important;
+    opacity: 0.65;
+}
+
+[data-theme="dark"] .prod-code-text {
+    color: #94a3b8 !important;
+}
+
+[data-theme="dark"] .prod-title-link {
+    color: #f1f5f9 !important;
+}
+
+[data-theme="dark"] .prod-title-link:hover,
+[data-theme="dark"] .product-table tbody tr:hover .prod-title-link:hover {
+    color: #0284c7 !important;
+}
+
+[data-theme="dark"] .prod-cat-text {
+    color: #cbd5e1 !important;
+}
+
+[data-theme="dark"] .prod-price-text {
+    color: #38bdf8 !important;
+}
+
+[data-theme="dark"] .prod-stock-wrap {
+    color: #f1f5f9 !important;
+}
+
+[data-theme="dark"] .prod-thumb-container,
+[data-theme="dark"] .item-thumb-box {
+    background: #162a42 !important;
+    border-color: #1e3a5f !important;
+}
+
+[data-theme="dark"] .action-btn-circle {
+    background: #142840 !important;
+    border-color: #1e3a5f !important;
+    color: #38bdf8 !important;
+}
+
+[data-theme="dark"] .action-btn-circle:hover {
+    background: #1c3656 !important;
+    border-color: #38bdf8 !important;
+    color: #ffffff !important;
+}
+
+[data-theme="dark"] .action-btn-danger {
+    background: rgba(239, 68, 68, 0.16) !important;
+    border-color: rgba(239, 68, 68, 0.3) !important;
+    color: #f87171 !important;
+}
+
+[data-theme="dark"] .action-btn-danger:hover {
+    background: #ef4444 !important;
+    color: #ffffff !important;
+    border-color: #ef4444 !important;
+}
+
+[data-theme="dark"] .product-table-footer {
+    background: #112338 !important;
+    border-top: 1px solid #1e3a5f !important;
+    color: #94a3b8 !important;
+}
+
+[data-theme="dark"] .img-preview-box {
+    background: #142840 !important;
+    border-color: #23436b !important;
+    color: #94a3b8 !important;
+}
+
+[data-theme="dark"] .view-prod-title {
+    color: #f1f5f9 !important;
+}
+
+[data-theme="dark"] .view-prod-desc {
+    color: #cbd5e1 !important;
+}
+
+/* ── 8.5 Categories View Boxes (admin/categories/manage_categories.php) */
+[data-theme="dark"] .cat-count-label {
+    color: #94a3b8 !important;
+}
+
+[data-theme="dark"] .cat-card {
+    background-color: #0d1e33 !important;
+    border-color: #1e3a5f !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35) !important;
+}
+
+[data-theme="dark"] .cat-card:hover {
+    border-color: rgba(56, 189, 248, 0.4) !important;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5) !important;
+}
+
+[data-theme="dark"] .cat-card-icon {
+    background: rgba(14, 165, 168, 0.18) !important;
+    color: #38bdf8 !important;
+}
+
+[data-theme="dark"] .cat-card-title {
+    color: #f1f5f9 !important;
+}
+
+[data-theme="dark"] .cat-card-desc {
+    color: #94a3b8 !important;
+}
+
+[data-theme="dark"] .cat-count-badge {
+    background: rgba(56, 189, 248, 0.16) !important;
+    color: #38bdf8 !important;
+}
+
+[data-theme="dark"] .cat-edit-btn {
+    color: #94a3b8 !important;
+}
+
+[data-theme="dark"] .cat-edit-btn:hover {
+    background: #162a42 !important;
+    color: #38bdf8 !important;
+}
+
+[data-theme="dark"] .cat-delete-btn {
+    color: #f87171 !important;
+}
+
+[data-theme="dark"] .cat-delete-btn:hover {
+    background: rgba(239, 68, 68, 0.2) !important;
+    color: #fca5a5 !important;
+}
+
+/* ── 8.6 Orders View Boxes (admin/orders/manage_orders.php) ── */
+[data-theme="dark"] .order-tab-btn {
+    background: #142840 !important;
+    color: #94a3b8 !important;
+    border: 1px solid #1e3a5f !important;
+}
+
+[data-theme="dark"] .order-tab-btn:hover {
+    background: #1c3656 !important;
+    color: #f1f5f9 !important;
+    border-color: #38bdf8 !important;
+}
+
+[data-theme="dark"] .order-tab-btn.active {
+    background: linear-gradient(110deg, var(--adm-teal) 0%, var(--adm-teal-dark) 100%) !important;
+    color: #ffffff !important;
+    border-color: var(--adm-teal) !important;
+    box-shadow: 0 4px 14px rgba(14, 165, 168, 0.35) !important;
+}
+
+/* ── 8.7 Customers View Boxes (admin/customers/manage_customers.php) */
+[data-theme="dark"] .btn-action-icon {
+    background: #142840 !important;
+    border-color: #23436b !important;
+    color: #cbd5e1 !important;
+}
+
+[data-theme="dark"] .btn-action-icon:hover {
+    background: #1c3656 !important;
+    border-color: #38bdf8 !important;
+    color: #38bdf8 !important;
+}
+
+/* ── 8.8 Aquarium Monitoring View Boxes ───────────────────── */
+[data-theme="dark"] .sensor-status-item {
+    background: #142840 !important;
+    border-color: #1e3a5f !important;
+    color: #f1f5f9 !important;
+}
+
+[data-theme="dark"] .sensor-status-item strong {
+    color: #f1f5f9 !important;
+}
+
+[data-theme="dark"] .sensor-status-item div {
+    color: #94a3b8 !important;
+}
+
+/* ── 8.9 Reports View Boxes (admin/reports/index.php) ──────── */
+[data-theme="dark"] .btn-adm-outline {
+    background: #142840 !important;
+    color: #38bdf8 !important;
+    border-color: #1e3a5f !important;
+}
+
+[data-theme="dark"] .btn-adm-outline:hover {
+    background: #1e3a5f !important;
+    color: #ffffff !important;
+    border-color: #38bdf8 !important;
+}
+
+[data-theme="dark"] .rep-kpi-card {
+    background-color: #0d1e33 !important;
+    border: 1px solid #1e3a5f !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35) !important;
+}
+
+[data-theme="dark"] .rep-kpi-card:hover {
+    border-color: rgba(56, 189, 248, 0.4) !important;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5) !important;
+}
+
+[data-theme="dark"] .rep-kpi-value {
+    color: #f1f5f9 !important;
+}
+
+[data-theme="dark"] .rep-kpi-label {
+    color: #94a3b8 !important;
+}
+
+[data-theme="dark"] .rep-kpi-revenue {
+    background: rgba(14, 165, 168, 0.18) !important;
+    color: #38bdf8 !important;
+}
+
+[data-theme="dark"] .rep-kpi-orders {
+    background: rgba(99, 102, 241, 0.18) !important;
+    color: #818cf8 !important;
+}
+
+[data-theme="dark"] .rep-kpi-items {
+    background: rgba(22, 163, 74, 0.18) !important;
+    color: #4ade80 !important;
+}
+
+[data-theme="dark"] .rep-kpi-avg {
+    background: rgba(245, 158, 11, 0.18) !important;
+    color: #fbbf24 !important;
+}
+
+/* Dashboard Widgets */
+[data-theme="dark"] .best-selling-item,
+[data-theme="dark"] .low-stock-item {
+    border-bottom-color: #162a42 !important;
+}
+
+[data-theme="dark"] .item-info-title {
+    color: #f1f5f9 !important;
+}
+
+[data-theme="dark"] .item-info-meta {
+    color: #94a3b8 !important;
+}
+
+[data-theme="dark"] .item-price-revenue {
+    color: #38bdf8 !important;
+}
+
+[data-theme="dark"] .badge-stock {
+    background: rgba(239, 68, 68, 0.16) !important;
+    color: #f87171 !important;
+    border: 1px solid rgba(239, 68, 68, 0.3) !important;
+}
+
+[data-theme="dark"] .monitoring-card-link {
+    background: #112338 !important;
+    border: 1px solid #1e3a5f !important;
+}
+
+[data-theme="dark"] .monitoring-card-link:hover {
+    border-color: #38bdf8 !important;
+    background: #162a42 !important;
+}
+
+[data-theme="dark"] .monitoring-title {
+    color: #f1f5f9 !important;
+}
+
+[data-theme="dark"] .monitoring-alert-text {
+    color: #f87171 !important;
+}
+
+
+/* Admin Modals */
+[data-theme="dark"] .modal-overlay {
+    background: rgba(3, 10, 18, 0.75) !important;
+}
+
+[data-theme="dark"] .modal-card {
+    background: #0d1e33 !important;
+    color: #f1f5f9 !important;
+    border: 1px solid #1e3a5f !important;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6) !important;
+}
+
+[data-theme="dark"] .modal-header {
+    background: linear-gradient(135deg, #091a2e, #162a42) !important;
+    border-bottom: 1px solid #1e3a5f !important;
+}
+
+[data-theme="dark"] .modal-header h3 {
+    color: #f1f5f9 !important;
+}
+
+[data-theme="dark"] .modal-close-btn {
+    color: #94a3b8 !important;
+}
+
+[data-theme="dark"] .modal-close-btn:hover {
+    color: #f1f5f9 !important;
+}
+
+[data-theme="dark"] .modal-footer {
+    background: #091727 !important;
+    border-top: 1px solid #1e3a5f !important;
+}
+
+[data-theme="dark"] .modal-summary-box {
+    background: #142840 !important;
+    border-color: #1e3a5f !important;
+    color: #e2e8f0 !important;
+}
+
+[data-theme="dark"] .modal-summary-box strong {
+    color: #38bdf8 !important;
+}
+
+[data-theme="dark"] .notification-item-warning {
+    background: rgba(245, 158, 11, 0.15) !important;
+    border-color: rgba(245, 158, 11, 0.3) !important;
+    color: #fde68a !important;
+}
+
+[data-theme="dark"] .notification-item-warning i,
+[data-theme="dark"] .notification-item-warning h4,
+[data-theme="dark"] .notification-item-warning small {
+    color: #fbbf24 !important;
+}
+
+[data-theme="dark"] .notification-item-warning p {
+    color: #fde68a !important;
+}
+
+[data-theme="dark"] .notification-item-info {
+    background: rgba(56, 189, 248, 0.15) !important;
+    border-color: rgba(56, 189, 248, 0.3) !important;
+    color: #bae6fd !important;
+}
+
+[data-theme="dark"] .notification-item-info i,
+[data-theme="dark"] .notification-item-info h4,
+[data-theme="dark"] .notification-item-info small {
+    color: #38bdf8 !important;
+}
+
+[data-theme="dark"] .notification-item-info p {
+    color: #bae6fd !important;
+}
+
+/* Admin Alert Boxes in Dark Mode */
+[data-theme="dark"] .adm-alert-success {
+    background: rgba(16, 185, 129, 0.15) !important;
+    border-color: rgba(16, 185, 129, 0.3) !important;
+    color: #34d399 !important;
+}
+
+[data-theme="dark"] .adm-alert-error {
+    background: rgba(239, 68, 68, 0.15) !important;
+    border-color: rgba(239, 68, 68, 0.3) !important;
+    color: #f87171 !important;
+}
+
+/* Admin Tables & Detail Text */
+[data-theme="dark"] .admin-table thead th {
+    background: #112338 !important;
+    color: #94a3b8 !important;
+    border-bottom: 1px solid #1e3a5f !important;
+}
+
+[data-theme="dark"] .admin-table tbody td {
+    color: #e2e8f0;
+    border-bottom: 1px solid #162a42;
+}
+
+/* Status Badges & Table Detail Text */
+[data-theme="dark"] .table-code {
+    color: #38bdf8 !important;
+}
+
+[data-theme="dark"] .table-customer,
+[data-theme="dark"] .order-cust-link,
+[data-theme="dark"] .cust-name-link,
+[data-theme="dark"] .table-customer a {
+    color: #f1f5f9 !important;
+}
+
+[data-theme="dark"] .table-date {
+    color: #94a3b8 !important;
+}
+
+[data-theme="dark"] .table-total {
+    color: #38bdf8 !important;
+}
+
+/* Admin table hovered row in dark mode (Orders, Customers, Dashboard) -> all text turns black/dark */
+[data-theme="dark"] .admin-table tr:hover,
+[data-theme="dark"] .admin-table tbody tr:hover,
+[data-theme="dark"] .admin-table tr:hover td,
+[data-theme="dark"] .admin-table tbody tr:hover td {
+    background-color: #f8fafc !important;
+    color: #0f172a !important;
+}
+
+[data-theme="dark"] .admin-table tr:hover .table-customer,
+[data-theme="dark"] .admin-table tbody tr:hover .table-customer,
+[data-theme="dark"] .admin-table tr:hover .order-cust-link,
+[data-theme="dark"] .admin-table tbody tr:hover .order-cust-link,
+[data-theme="dark"] .admin-table tr:hover .cust-name-link,
+[data-theme="dark"] .admin-table tbody tr:hover .cust-name-link,
+[data-theme="dark"] .admin-table tr:hover .table-customer a,
+[data-theme="dark"] .admin-table tbody tr:hover .table-customer a {
+    color: #0f172a !important;
+}
+
+[data-theme="dark"] .admin-table tr:hover .table-date,
+[data-theme="dark"] .admin-table tbody tr:hover .table-date {
+    color: #475569 !important;
+}
+
+[data-theme="dark"] .admin-table tr:hover td[style*="color:#64748b"],
+[data-theme="dark"] .admin-table tbody tr:hover td[style*="color:#64748b"] {
+    color: #475569 !important;
+}
+
+[data-theme="dark"] .admin-table tr:hover .table-code,
+[data-theme="dark"] .admin-table tbody tr:hover .table-code {
+    color: #0f172a !important;
+}
+
+[data-theme="dark"] .admin-table tr:hover .table-total,
+[data-theme="dark"] .admin-table tbody tr:hover .table-total {
+    color: #0f172a !important;
+}
+
+[data-theme="dark"] .admin-table.reports-top-products tbody td,
+[data-theme="dark"] .admin-table.reports-top-products tbody td *,
+[data-theme="dark"] .admin-table.reports-top-products tbody .table-code,
+[data-theme="dark"] .admin-table.reports-top-products tbody .table-total,
+[data-theme="dark"] .admin-table.reports-top-products tbody .prod-title-link {
+    color: #e2e8f0 !important;
+}
+
+[data-theme="dark"] .admin-table.reports-top-products tbody tr,
+[data-theme="dark"] .admin-table.reports-top-products tbody tr td,
+[data-theme="dark"] .admin-table.reports-top-products tbody tr:hover,
+[data-theme="dark"] .admin-table.reports-top-products tbody tr:hover td {
+    background-color: transparent !important;
+}
+
+[data-theme="dark"] .admin-table.reports-top-products tr:hover td,
+[data-theme="dark"] .admin-table.reports-top-products tr:hover td *,
+[data-theme="dark"] .admin-table.reports-top-products tbody .prod-title-link:hover,
+[data-theme="dark"] .admin-table.reports-top-products tr:hover .prod-title-link:hover {
+    color: #38bdf8 !important;
+}
+
+/* Direct hover on customer text in dark mode ("sa pag nakatapat ng text") -> changes color */
+[data-theme="dark"] .order-cust-link:hover,
+[data-theme="dark"] .cust-name-link:hover,
+[data-theme="dark"] .table-customer a:hover,
+[data-theme="dark"] .table-customer:hover,
+[data-theme="dark"] .admin-table tr:hover .order-cust-link:hover,
+[data-theme="dark"] .admin-table tbody tr:hover .order-cust-link:hover,
+[data-theme="dark"] .admin-table tr:hover .cust-name-link:hover,
+[data-theme="dark"] .admin-table tbody tr:hover .cust-name-link:hover,
+[data-theme="dark"] .admin-table tr:hover .table-customer a:hover,
+[data-theme="dark"] .admin-table tbody tr:hover .table-customer a:hover,
+[data-theme="dark"] .admin-table tr:hover .table-customer:hover,
+[data-theme="dark"] .admin-table tbody tr:hover .table-customer:hover {
+    color: #0284c7 !important;
+}
+
+[data-theme="dark"] .badge-paid {
+    background: rgba(16, 185, 129, 0.18) !important;
+    color: #34d399 !important;
+    border: 1px solid rgba(16, 185, 129, 0.3) !important;
+}
+
+[data-theme="dark"] .badge-unpaid,
+[data-theme="dark"] .badge-pending {
+    background: rgba(245, 158, 11, 0.18) !important;
+    color: #fbbf24 !important;
+    border: 1px solid rgba(245, 158, 11, 0.3) !important;
+}
+
+[data-theme="dark"] .badge-ready {
+    background: rgba(139, 92, 246, 0.18) !important;
+    color: #a78bfa !important;
+    border: 1px solid rgba(139, 92, 246, 0.3) !important;
+}
+
+[data-theme="dark"] .badge-completed {
+    background: rgba(56, 189, 248, 0.18) !important;
+    color: #38bdf8 !important;
+    border: 1px solid rgba(56, 189, 248, 0.3) !important;
+}
+
+[data-theme="dark"] .badge-cancelled {
+    background: rgba(239, 68, 68, 0.18) !important;
+    color: #f87171 !important;
+    border: 1px solid rgba(239, 68, 68, 0.3) !important;
+}
+
+[data-theme="dark"] .btn-adm-secondary {
+    background: #142840 !important;
+    color: #cbd5e1 !important;
+    border-color: #23436b !important;
+}
+
+[data-theme="dark"] .btn-adm-secondary:hover {
+    background: #1c3656 !important;
+    color: #ffffff !important;
+}
+
+[data-theme="dark"] .form-control-adm {
+    background-color: #142840 !important;
+    border-color: #23436b !important;
+    color: #f1f5f9 !important;
+}
+
+[data-theme="dark"] .form-control-adm:focus {
+    background-color: #183150 !important;
+    border-color: #38bdf8 !important;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25) !important;
+}
+
+[data-theme="dark"] .form-group-adm label {
+    color: #cbd5e1 !important;
+}
+
+/* Admin Management Form Inputs & Filters */
+[data-theme="dark"] .form-control,
+[data-theme="dark"] .form-select,
+[data-theme="dark"] .search-input,
+[data-theme="dark"] input[type="text"],
+[data-theme="dark"] input[type="number"],
+[data-theme="dark"] input[type="email"],
+[data-theme="dark"] input[type="search"],
+[data-theme="dark"] select,
+[data-theme="dark"] textarea {
+    background-color: #142840 !important;
+    border-color: #23436b !important;
+    color: #f1f5f9 !important;
+}
+
+[data-theme="dark"] .form-control:focus,
+[data-theme="dark"] .form-select:focus,
+[data-theme="dark"] .search-input:focus,
+[data-theme="dark"] input:focus,
+[data-theme="dark"] select:focus,
+[data-theme="dark"] textarea:focus {
+    background-color: #183150 !important;
+    border-color: #38bdf8 !important;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25) !important;
+}
+
+/* ============================================================
+   9. Customer Dashboard / Profile (customer/profile.php)
+   ============================================================ */
+[data-theme="dark"] .profile-card {
+    background-color: #0d1e33 !important;
+    color: #e2e8f0 !important;
+    border: 1px solid rgba(56, 189, 248, 0.18) !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4) !important;
+}
+
+[data-theme="dark"] .profile-card h5 {
+    color: #f1f5f9 !important;
+}
+
+[data-theme="dark"] .profile-card strong {
+    color: #38bdf8 !important;
+}
+
+[data-theme="dark"] .profile-card .table {
+    color: #e2e8f0 !important;
+}
+
+[data-theme="dark"] .profile-card .table-light th,
+[data-theme="dark"] .profile-card thead th {
+    background-color: #112338 !important;
+    color: #94a3b8 !important;
+    border-bottom-color: #1e3a5f !important;
+}
+
+[data-theme="dark"] .profile-card td {
+    border-bottom-color: #162a42 !important;
+}
+
+[data-theme="dark"] .profile-card tr:hover td {
+    background-color: rgba(56, 189, 248, 0.05) !important;
+}
+
+
+/* ============================================================
+   10. Customer Shop, Cart & Inner Pages Theme Support
+   ============================================================ */
+[data-theme="dark"] .filter-card,
+[data-theme="dark"] .cart-table-card,
+[data-theme="dark"] .cart-summary-card,
+[data-theme="dark"] .shop-card {
+    background-color: #0d1e33 !important;
+    border: 1px solid rgba(56, 189, 248, 0.18) !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35) !important;
+    color: #e2e8f0 !important;
+}
+
+[data-theme="dark"] .filter-card h5,
+[data-theme="dark"] .filter-card h6,
+[data-theme="dark"] .cart-summary-card h4,
+[data-theme="dark"] .shop-card-title,
+[data-theme="dark"] .shop-product-title {
+    color: #f1f5f9 !important;
+}
+
+[data-theme="dark"] .cart-table-card .table {
+    color: #cbd5e1 !important;
+}
+
+[data-theme="dark"] .cart-table-card .table-light th,
+[data-theme="dark"] .cart-table-card thead th {
+    background-color: #112338 !important;
+    color: #94a3b8 !important;
+    border-bottom: 1px solid #1e3a5f !important;
+}
+
+[data-theme="dark"] .cart-table-card td {
+    border-bottom: 1px solid #162a42 !important;
+    color: #e2e8f0 !important;
+}
+
+[data-theme="dark"] .cart-item-img {
+    background-color: #142840 !important;
+}
+
+
+/* ============================================================
+   11. Categories, About, Contact & Product Details Theming
+   ============================================================ */
+/* Categories Page Dark Mode */
+[data-theme="dark"] .cat-card,
+[data-theme="dark"] .cat-info {
+    background-color: #0d1e33 !important;
+    border-color: rgba(56, 189, 248, 0.18) !important;
+}
+
+[data-theme="dark"] .cat-card {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35) !important;
+}
+
+[data-theme="dark"] .cat-photo {
+    background-color: #112338 !important;
+}
+
+[data-theme="dark"] .cat-info h6 {
+    color: #f1f5f9 !important;
+}
+
+[data-theme="dark"] .cat-info small {
+    color: #94a3b8 !important;
+}
+
+[data-theme="dark"] .cat-icon-box {
+    background-color: rgba(14, 165, 233, 0.18) !important;
+    color: #38bdf8 !important;
+}
+
+[data-theme="dark"] .cat-section-heading h2 {
+    color: #f1f5f9 !important;
+}
+
+[data-theme="dark"] .view-all-strip a {
+    border-color: #38bdf8 !important;
+    color: #38bdf8 !important;
+}
+
+[data-theme="dark"] .view-all-strip a:hover {
+    background-color: #38bdf8 !important;
+    color: #0b192c !important;
+}
+
+/* Contact Page Dark Mode */
+[data-theme="dark"] .contact-card {
+    background-color: #0d1e33 !important;
+    border: 1px solid rgba(56, 189, 248, 0.18) !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35) !important;
+    color: #e2e8f0 !important;
+}
+
+[data-theme="dark"] .contact-card h3,
+[data-theme="dark"] .contact-card h6 {
+    color: #f1f5f9 !important;
+}
+
+[data-theme="dark"] .contact-card p,
+[data-theme="dark"] .contact-card .text-muted {
+    color: #94a3b8 !important;
+}
+
+[data-theme="dark"] .contact-info-icon {
+    background-color: rgba(14, 165, 233, 0.18) !important;
+    color: #38bdf8 !important;
+}
+
+[data-theme="dark"] .contact-card .form-control {
+    background-color: #142840 !important;
+    border-color: rgba(56, 189, 248, 0.25) !important;
+    color: #f1f5f9 !important;
+}
+
+[data-theme="dark"] .contact-card .form-control:focus {
+    border-color: #38bdf8 !important;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25) !important;
+}
+
+/* About Page Dark Mode */
+[data-theme="dark"] .section-title {
+    color: #f1f5f9 !important;
+}
+
+[data-theme="dark"] .text-navy {
+    color: #f1f5f9 !important;
+}
+
+[data-theme="dark"] .bg-white.rounded-3 {
+    background-color: #0d1e33 !important;
+    border: 1px solid rgba(56, 189, 248, 0.18) !important;
+    color: #e2e8f0 !important;
+}
+
+/* Product Details Page Dark Mode */
+[data-theme="dark"] .detail-img-box {
+    background-color: #0d1e33 !important;
+    border: 1px solid rgba(56, 189, 248, 0.18) !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35) !important;
+}
+
+[data-theme="dark"] .detail-price {
+    color: #38bdf8 !important;
+}
+
+[data-theme="dark"] .container h1 {
+    color: #f1f5f9 !important;
+}
+
+/* Shop Controls & Badges Dark Mode */
+[data-theme="dark"] .shop-img-wrap {
+    background-color: #142840 !important;
+}
+
+[data-theme="dark"] .shop-price {
+    color: #38bdf8 !important;
+}
+
+[data-theme="dark"] .count-pill {
+    background-color: rgba(14, 165, 233, 0.2) !important;
+    color: #38bdf8 !important;
+}
+
+[data-theme="dark"] .filter-label {
+    color: #94a3b8 !important;
+}
+
+[data-theme="dark"] .filter-card .form-control,
+[data-theme="dark"] .filter-card .form-select {
+    background-color: #142840 !important;
+    border-color: rgba(56, 189, 248, 0.25) !important;
+    color: #f1f5f9 !important;
+}
+
+[data-theme="dark"] .badge-in {
+    background-color: rgba(16, 185, 129, 0.2) !important;
+    color: #34d399 !important;
+}
+
+[data-theme="dark"] .badge-low {
+    background-color: rgba(245, 158, 11, 0.2) !important;
+    color: #fbbf24 !important;
+}
+
+[data-theme="dark"] .badge-out {
+    background-color: rgba(239, 68, 68, 0.2) !important;
+    color: #f87171 !important;
+}
+
+/* Shop & Cart Text Colors – Dark Mode */
+[data-theme="dark"] .shop-name {
+    color: #f1f5f9 !important;
+}
+
+[data-theme="dark"] .shop-cat {
+    color: #22d3ee !important;
+}
+
+[data-theme="dark"] .cart-product-name {
+    color: #f1f5f9 !important;
+}
+
+[data-theme="dark"] .cart-product-category {
+    color: #94a3b8 !important;
+}
+
+[data-theme="dark"] .cart-item-total {
+    color: #38bdf8 !important;
+}
+
+[data-theme="dark"] .cart-summary-card h5 {
+    color: #f1f5f9 !important;
+}
+
+[data-theme="dark"] .cart-summary-total-label {
+    color: #f1f5f9 !important;
+}
+
+[data-theme="dark"] .cart-summary-total-value {
+    color: #38bdf8 !important;
+}
+
+[data-theme="dark"] .cart-empty-title {
+    color: #f1f5f9 !important;
+}
+

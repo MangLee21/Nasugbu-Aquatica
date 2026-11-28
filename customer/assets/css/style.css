@@ -1,0 +1,165 @@
+/* ===== NASUGBU AQUATICA HEADER & NAVBAR ===== */
+.aquatica-header {
+    background: linear-gradient(135deg, rgba(6, 28, 48, 0.92), rgba(10, 48, 78, 0.92));
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(56, 189, 248, 0.25);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.35);
+    transition: all 0.3s ease;
+}
+
+/* Brand Logo & Text */
+.brand-logo {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #38bdf8;
+    transition: transform 0.4s ease, box-shadow 0.4s ease;
+}
+
+.navbar-brand:hover .brand-logo {
+    transform: rotate(10deg) scale(1.08);
+    box-shadow: 0 0 15px rgba(56, 189, 248, 0.7);
+}
+
+.logo-fallback {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #0284c7, #38bdf8);
+    color: #fff;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+}
+
+.brand-text {
+    font-weight: 700;
+    font-size: 1.35rem;
+    letter-spacing: 0.5px;
+    color: #ffffff;
+}
+
+.text-aqua {
+    color: #38bdf8;
+}
+
+/* Animated Navbar Links */
+.nav-animated {
+    position: relative;
+    color: #e2e8f0 !important;
+    font-weight: 500;
+    font-size: 0.95rem;
+    padding: 8px 4px !important;
+    transition: color 0.3s ease, transform 0.2s ease;
+}
+
+.nav-animated::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 2px;
+    width: 0%;
+    height: 2.5px;
+    background: linear-gradient(90deg, #38bdf8, #00f2fe);
+    border-radius: 2px;
+    transition: width 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.nav-animated:hover,
+.nav-animated.active {
+    color: #38bdf8 !important;
+    transform: translateY(-1px);
+}
+
+.nav-animated:hover::after,
+.nav-animated.active::after {
+    width: 100%;
+}
+
+/* Right Action Icons (Search & Cart) */
+.icon-btn {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    color: #ffffff;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    font-size: 1.1rem;
+    transition: all 0.3s ease;
+}
+
+.icon-btn:hover {
+    background: #38bdf8;
+    color: #061c30;
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(56, 189, 248, 0.45);
+}
+
+/* Cart Counter Badge */
+.cart-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    background: #ef4444;
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 50px;
+    border: 2px solid #08233b;
+}
+
+/* Login / Register Pill Button */
+.btn-auth-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: linear-gradient(135deg, #0284c7, #38bdf8);
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 0.9rem;
+    padding: 8px 18px;
+    border-radius: 50px;
+    text-decoration: none;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    transition: all 0.3s ease;
+}
+
+.btn-auth-pill:hover {
+    color: #ffffff;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(56, 189, 248, 0.5);
+    filter: brightness(1.08);
+}
+
+/* Search Modal Styling */
+.aquatica-modal {
+    background: #08233b;
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    border-radius: 14px;
+}
+
+.search-input {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    color: #fff;
+}
+
+.search-input:focus {
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+    border-color: #38bdf8;
+    box-shadow: none;
+}
+
+.btn-aqua {
+    background: #38bdf8;
+    color: #061c30;
+    font-weight: 600;
+}

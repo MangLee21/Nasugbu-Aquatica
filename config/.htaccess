@@ -1,0 +1,4 @@
+# Allow direct check of database connection
+<FilesMatch "db_con\.php$">
+    Require all granted
+</FilesMatch>
