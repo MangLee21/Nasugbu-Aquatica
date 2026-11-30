@@ -178,7 +178,7 @@ unset($_SESSION['checkout_error']);
 
           <div class="mb-3">
             <label class="form-label fw-semibold">Delivery address <span class="text-danger">*</span></label>
-            <textarea name="delivery_address" class="form-control" rows="3" placeholder="Brgy. Wawa, Nasugbu, Batangas" required><?= htmlspecialchars($_SESSION['address'] ?? '') ?></textarea>
+            <textarea name="delivery_address" class="form-control" rows="3" placeholder="Enter your barangay address" required><?= htmlspecialchars($_SESSION['address'] ?? '') ?></textarea>
             <div class="form-text">Landmark or specific delivery instructions help our rider find you faster.</div>
           </div>
 

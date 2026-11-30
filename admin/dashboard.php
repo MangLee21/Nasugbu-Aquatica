@@ -49,6 +49,25 @@ if ($conn) {
             $lowStockProducts[] = $lRow;
         }
     }
+
+    $recentOrders = [];
+    $rRecent = $conn->query("SELECT * FROM orders ORDER BY created_at DESC LIMIT 6");
+    if ($rRecent) {
+        while ($oRow = $rRecent->fetch_assoc()) {
+            $recentOrders[] = $oRow;
+        }
+    }
+}
+
+if (empty($recentOrders)) {
+    $recentOrders = [
+        ['order_code'=>'NA-1003', 'customer_name'=>'Ramon Aquino',   'created_at'=>'2026-11-12 06:22:00', 'total'=>920.00, 'payment_status'=>'Unpaid', 'order_status'=>'Pending'],
+        ['order_code'=>'NA-1015', 'customer_name'=>'Juan Dela Cruz',  'created_at'=>'2026-11-12 03:45:00', 'total'=>410.00, 'payment_status'=>'Paid',   'order_status'=>'Ready'],
+        ['order_code'=>'NA-1013', 'customer_name'=>'Liza Bautista',   'created_at'=>'2026-11-12 01:15:00', 'total'=>215.00, 'payment_status'=>'Paid',   'order_status'=>'Ready'],
+        ['order_code'=>'NA-1011', 'customer_name'=>'Maria Santos',    'created_at'=>'2026-11-11 08:30:00', 'total'=>470.00, 'payment_status'=>'Unpaid', 'order_status'=>'Pending'],
+        ['order_code'=>'NA-1012', 'customer_name'=>'Mark Villanueva', 'created_at'=>'2026-11-10 07:10:00', 'total'=>170.00, 'payment_status'=>'Paid',   'order_status'=>'Completed'],
+        ['order_code'=>'NA-1024', 'customer_name'=>'Angelica Reyes',  'created_at'=>'2026-11-10 02:05:00', 'total'=>400.00, 'payment_status'=>'Paid',   'order_status'=>'Completed'],
+    ];
 }
 
 /**
@@ -201,28 +220,27 @@ require_once __DIR__ . '/includes/header.php';
                 </thead>
                 <tbody>
                     <?php
-                    $recentOrders = [
-                        ['code'=>'NA-1003', 'customer'=>'Ramon Aquino',   'date'=>'Nov 12, 2026', 'total'=>'₱920.00', 'payment'=>'Unpaid', 'status'=>'Pending'],
-                        ['code'=>'NA-1015', 'customer'=>'Juan Dela Cruz',  'date'=>'Nov 12, 2026', 'total'=>'₱410.00', 'payment'=>'Paid',   'status'=>'Ready'],
-                        ['code'=>'NA-1013', 'customer'=>'Liza Bautista',   'date'=>'Nov 12, 2026', 'total'=>'₱215.00', 'payment'=>'Paid',   'status'=>'Ready'],
-                        ['code'=>'NA-1011', 'customer'=>'Maria Santos',    'date'=>'Nov 11, 2026', 'total'=>'₱470.00', 'payment'=>'Unpaid', 'status'=>'Pending'],
-                        ['code'=>'NA-1012', 'customer'=>'Mark Villanueva', 'date'=>'Nov 10, 2026', 'total'=>'₱170.00', 'payment'=>'Paid',   'status'=>'Completed'],
-                        ['code'=>'NA-1024', 'customer'=>'Angelica Reyes',  'date'=>'Nov 10, 2026', 'total'=>'₱400.00', 'payment'=>'Paid',   'status'=>'Completed'],
-                    ];
-
                     foreach ($recentOrders as $ord):
-                        $payClass = ($ord['payment'] === 'Paid') ? 'badge-paid' : 'badge-unpaid';
+                        $payStatus = $ord['payment_status'] ?? $ord['payment'] ?? 'Unpaid';
+                        $ordStatus = $ord['order_status'] ?? $ord['status'] ?? 'Pending';
+                        $payClass  = ($payStatus === 'Paid') ? 'badge-paid' : 'badge-unpaid';
                         $statClass = 'badge-pending';
-                        if ($ord['status'] === 'Ready') $statClass = 'badge-ready';
-                        if ($ord['status'] === 'Completed') $statClass = 'badge-completed';
+                        if ($ordStatus === 'Ready')      $statClass = 'badge-ready';
+                        elseif ($ordStatus === 'Completed') $statClass = 'badge-completed';
+                        elseif ($ordStatus === 'Processing') $statClass = 'badge-ready';
+                        elseif ($ordStatus === 'Cancelled')  $statClass = 'badge-cancelled';
+                        $dateFormatted = date('M d, Y', strtotime($ord['created_at'] ?? 'now'));
+                        $code          = $ord['order_code'] ?? $ord['code'] ?? 'NA-0000';
+                        $custName      = $ord['customer_name'] ?? $ord['customer'] ?? 'Customer';
+                        $totalAmt      = number_format((float)($ord['total'] ?? 0), 2);
                     ?>
                     <tr>
-                        <td class="table-code"><?= htmlspecialchars($ord['code']) ?></td>
-                        <td class="table-customer"><span class="order-cust-link"><?= htmlspecialchars($ord['customer']) ?></span></td>
-                        <td class="table-date"><?= htmlspecialchars($ord['date']) ?></td>
-                        <td class="table-total"><?= htmlspecialchars($ord['total']) ?></td>
-                        <td><span class="badge-status <?= $payClass ?>"><?= htmlspecialchars($ord['payment']) ?></span></td>
-                        <td><span class="badge-status <?= $statClass ?>"><?= htmlspecialchars($ord['status']) ?></span></td>
+                        <td class="table-code"><?= htmlspecialchars($code) ?></td>
+                        <td class="table-customer"><span class="order-cust-link"><?= htmlspecialchars($custName) ?></span></td>
+                        <td class="table-date"><?= htmlspecialchars($dateFormatted) ?></td>
+                        <td class="table-total">&#8369;<?= htmlspecialchars($totalAmt) ?></td>
+                        <td><span class="badge-status <?= $payClass ?>"><?= htmlspecialchars($payStatus) ?></span></td>
+                        <td><span class="badge-status <?= $statClass ?>"><?= htmlspecialchars($ordStatus) ?></span></td>
                     </tr>
                     <?php endforeach; ?>
                 </tbody>

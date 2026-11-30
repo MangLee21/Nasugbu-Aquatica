@@ -103,16 +103,19 @@ $orderStmt->close();
 
 foreach ($orders as &$order) {
     if (!isset($order['item_summary'])) {
-        $itemStmt = $conn->prepare("SELECT product_name, quantity FROM order_items WHERE order_id = ? ORDER BY id");
+        $itemStmt = $conn->prepare("SELECT product_name, unit_price, quantity, line_total FROM order_items WHERE order_id = ? ORDER BY id");
         $itemStmt->bind_param("i", $order['id']);
         $itemStmt->execute();
         $itemResult = $itemStmt->get_result();
         $parts = [];
+        $detailedItems = [];
         while ($item = $itemResult->fetch_assoc()) {
             $parts[] = $item['product_name'] . ' x' . $item['quantity'];
+            $detailedItems[] = $item;
         }
         $itemStmt->close();
         $order['item_summary'] = $parts ? implode(', ', $parts) : 'Order items';
+        $order['items'] = $detailedItems;
     }
 }
 unset($order);
@@ -287,7 +290,10 @@ $current_theme = currentTheme();
                     <div class="order-items"><?= htmlspecialchars($order['item_summary']) ?></div>
                     <div class="order-progress"><div class="order-progress-fill" style="width:<?= $progress ?>%;"></div></div>
                     <div class="progress-labels"><span>Pending</span><span>Processing</span><span>Ready</span><span>Completed</span></div>
-                    <div class="order-foot"><div class="order-total">&#8369;<?= number_format((float)$order['total'], 2) ?></div><a href="#" class="view-details">View Details</a></div>
+                    <div class="order-foot">
+                        <div class="order-total">&#8369;<?= number_format((float)$order['total'], 2) ?></div>
+                        <button type="button" class="view-details" onclick="openOrderDetailsModal(<?= htmlspecialchars(json_encode($order), ENT_QUOTES, 'UTF-8') ?>)">View Details</button>
+                    </div>
                 </article>
             <?php endforeach; ?>
         <?php elseif ($view === 'history'): ?>
@@ -304,7 +310,10 @@ $current_theme = currentTheme();
                         <div class="order-progress"><div class="order-progress-fill" style="width:<?= $progress ?>%;"></div></div>
                         <div class="progress-labels"><span>Pending</span><span>Processing</span><span>Ready</span><span>Completed</span></div>
                     <?php endif; ?>
-                    <div class="order-foot"><div class="order-total">&#8369;<?= number_format((float)$order['total'], 2) ?></div><a href="#" class="view-details">View Details</a></div>
+                    <div class="order-foot">
+                        <div class="order-total">&#8369;<?= number_format((float)$order['total'], 2) ?></div>
+                        <button type="button" class="view-details" onclick="openOrderDetailsModal(<?= htmlspecialchars(json_encode($order), ENT_QUOTES, 'UTF-8') ?>)">View Details</button>
+                    </div>
                 </article>
             <?php endforeach; ?>
         <?php else: ?>
@@ -328,6 +337,141 @@ $current_theme = currentTheme();
                         <label for="new_password">New password</label>
                         <input id="new_password" type="password" name="new_password" placeholder="Leave blank to keep current">
                     </div>
+<!-- Modal: Customer Order Details -->
+<div class="modal fade" id="customerOrderModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content" style="border-radius:16px;border:none;box-shadow:0 12px 32px rgba(11,36,71,0.18);">
+      <div class="modal-header" style="background:linear-gradient(110deg,#0b2447,#0da5b0);color:#fff;border-top-left-radius:16px;border-top-right-radius:16px;padding:18px 24px;">
+        <h5 class="modal-title fw-bold" id="modOrderTitle"><i class="bi bi-receipt-cutoff me-2"></i>Order Details</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-4" style="background:var(--bs-body-bg, #fff);color:var(--bs-body-color, #172b4d);">
+        <div class="row g-3 mb-4">
+          <div class="col-sm-6">
+            <div class="text-muted small">Order ID</div>
+            <div class="fw-bold fs-5" id="modOrderCode">-</div>
+          </div>
+          <div class="col-sm-6 text-sm-end">
+            <div class="text-muted small">Date Placed</div>
+            <div class="fw-semibold" id="modOrderDate">-</div>
+          </div>
+          <div class="col-sm-6">
+            <div class="text-muted small">Payment Method &amp; Status</div>
+            <div><span id="modPaymentMethod">-</span> &bull; <span class="badge bg-secondary" id="modPaymentStatus">-</span></div>
+          </div>
+          <div class="col-sm-6 text-sm-end">
+            <div class="text-muted small">Order Status</div>
+            <div><span class="badge bg-info" id="modOrderStatus">-</span></div>
+          </div>
+          <div class="col-12">
+            <div class="text-muted small">Delivery Address</div>
+            <div class="fw-semibold" id="modDeliveryAddr">-</div>
+          </div>
+        </div>
+
+        <div class="table-responsive mb-3">
+          <table class="table align-middle table-sm" style="font-size:0.9rem;">
+            <thead>
+              <tr style="border-bottom:2px solid #e2e8f0;">
+                <th>Item</th>
+                <th class="text-center">Qty</th>
+                <th class="text-end">Unit Price</th>
+                <th class="text-end">Total</th>
+              </tr>
+            </thead>
+            <tbody id="modItemsTableBody">
+              <!-- Dynamic items -->
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colspan="3" class="text-end text-muted">Subtotal</td>
+                <td class="text-end fw-semibold" id="modSubtotal">₱0.00</td>
+              </tr>
+              <tr>
+                <td colspan="3" class="text-end text-muted">Delivery Fee</td>
+                <td class="text-end fw-semibold" id="modDeliveryFee">₱0.00</td>
+              </tr>
+              <tr class="fs-6 fw-bold" style="border-top:2px solid #0b2447;">
+                <td colspan="3" class="text-end">Grand Total</td>
+                <td class="text-end text-aqua" id="modGrandTotal" style="color:#0da5b0;">₱0.00</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer" style="background:rgba(0,0,0,0.02);border-bottom-left-radius:16px;border-bottom-right-radius:16px;">
+        <a href="#" id="modTrackLink" class="btn btn-outline-info btn-sm"><i class="bi bi-eye me-1"></i>View Live Tracking Page</a>
+        <button type="button" class="btn btn-secondary btn-sm px-4" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function openOrderDetailsModal(ord) {
+    if (!ord) return;
+    document.getElementById('modOrderCode').textContent = ord.order_code || '';
+    document.getElementById('modOrderTitle').innerHTML = '<i class="bi bi-receipt-cutoff me-2"></i>Order Details: ' + (ord.order_code || '');
+    
+    var dateStr = ord.created_at || '';
+    try {
+        var d = new Date(ord.created_at);
+        dateStr = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    } catch (e) {}
+    document.getElementById('modOrderDate').textContent = dateStr;
+    document.getElementById('modPaymentMethod').textContent = ord.payment_method || 'Cash on Delivery';
+    
+    var payStat = ord.payment_status || 'Unpaid';
+    var payBadge = document.getElementById('modPaymentStatus');
+    payBadge.textContent = payStat;
+    payBadge.className = payStat === 'Paid' ? 'badge bg-success' : 'badge bg-warning text-dark';
+
+    var ordStat = ord.order_status || 'Pending';
+    var ordBadge = document.getElementById('modOrderStatus');
+    ordBadge.textContent = ordStat;
+    ordBadge.className = ordStat === 'Completed' ? 'badge bg-success' : (ordStat === 'Ready' ? 'badge bg-info text-dark' : 'badge bg-warning text-dark');
+
+    document.getElementById('modDeliveryAddr').textContent = ord.delivery_address || 'Pickup at Store';
+
+    var tbody = document.getElementById('modItemsTableBody');
+    tbody.innerHTML = '';
+    var items = ord.items || [];
+    if (items.length > 0) {
+        items.forEach(function (item) {
+            var tr = document.createElement('tr');
+            var price = parseFloat(item.unit_price || 0);
+            var lineTot = parseFloat(item.line_total || (price * item.quantity));
+            tr.innerHTML = '<td>' + escapeHtml(item.product_name) + '</td>' +
+                           '<td class="text-center">' + item.quantity + '</td>' +
+                           '<td class="text-end">₱' + price.toLocaleString('en-US', { minimumFractionDigits: 2 }) + '</td>' +
+                           '<td class="text-end fw-semibold">₱' + lineTot.toLocaleString('en-US', { minimumFractionDigits: 2 }) + '</td>';
+            tbody.appendChild(tr);
+        });
+    } else {
+        tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted py-3">No items listed for this order.</td></tr>';
+    }
+
+    var sub = parseFloat(ord.subtotal || 0);
+    var fee = parseFloat(ord.delivery_fee || 0);
+    var tot = parseFloat(ord.total || (sub + fee));
+    document.getElementById('modSubtotal').textContent = '₱' + sub.toLocaleString('en-US', { minimumFractionDigits: 2 });
+    document.getElementById('modDeliveryFee').textContent = '₱' + fee.toLocaleString('en-US', { minimumFractionDigits: 2 });
+    document.getElementById('modGrandTotal').textContent = '₱' + tot.toLocaleString('en-US', { minimumFractionDigits: 2 });
+
+    var trackLink = document.getElementById('modTrackLink');
+    if (trackLink) {
+        trackLink.href = 'order_confirmation.php?order=' + encodeURIComponent(ord.order_code);
+    }
+
+    var m = new bootstrap.Modal(document.getElementById('customerOrderModal'));
+    m.show();
+}
+
+function escapeHtml(str) {
+    return (str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+}
+</script>
+
                     <div class="settings-field" style="grid-column:1/-1;">
                         <button type="submit" name="save_profile" class="save-profile">Save changes</button>
                     </div>
