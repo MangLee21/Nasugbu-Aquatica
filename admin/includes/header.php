@@ -5,6 +5,7 @@ if (session_status() === PHP_SESSION_NONE) {
 $baseUrl = $baseUrl ?? '../';
 $currentPage = $currentPage ?? 'dashboard';
 $pageTitle = $pageTitle ?? 'Dashboard';
+$adminDisplayName = 'Store Owner';
 
 // Include Theme Engine
 require_once __DIR__ . '/../../includes/functions.php';
@@ -141,7 +142,7 @@ if (!isset($_SESSION['user_id'])) {
             <!-- Store Owner Pill with Popup Trigger -->
             <div class="user-profile-pill" onclick="openModal('profileModal')" title="Account Profile">
                 <div class="user-avatar-circle">S</div>
-                <span class="user-name-text"><?= htmlspecialchars($_SESSION['full_name'] ?? 'Store Owner') ?></span>
+                <span class="user-name-text"><?= htmlspecialchars($adminDisplayName) ?></span>
             </div>
         </div>
     </header>
