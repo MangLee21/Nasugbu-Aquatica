@@ -197,7 +197,7 @@ $currentStep = $statusSteps[$order['order_status']] ?? 1;
           <div class="meta-label">Payment</div>
           <div class="meta-payment-row">
             <span class="meta-value"><?= h($order['payment_method']) ?></span>
-            <span class="badge-pill <?= badgeClass((string)$order['payment_status']) ?>"><?= h($order['payment_status']) ?></span>
+            <span class="badge-pill <?= badgeClass((string)$order['payment_status']) ?>" id="metaPayStatus"><?= h($order['payment_status']) ?></span>
           </div>
         </div>
       </div>
@@ -217,7 +217,7 @@ $currentStep = $statusSteps[$order['order_status']] ?? 1;
         <div class="meta-group">
           <div class="meta-label">Status</div>
           <div>
-            <span class="badge-pill <?= badgeClass((string)$order['order_status']) ?>"><?= h($order['order_status']) ?></span>
+            <span class="badge-pill <?= badgeClass((string)$order['order_status']) ?>" id="metaOrderStatus"><?= h($order['order_status']) ?></span>
           </div>
         </div>
       </div>
@@ -289,7 +289,7 @@ $currentStep = $statusSteps[$order['order_status']] ?? 1;
   'use strict';
 
   var orderId    = <?= (int)$order['id'] ?>;
-  var INTERVAL   = 30000;
+  var INTERVAL   = 10000;
   var pollTimer  = null;
   var lastStatus = <?= json_encode($order['order_status']) ?>;
   var lastPay    = <?= json_encode($order['payment_status']) ?>;
@@ -349,6 +349,10 @@ $currentStep = $statusSteps[$order['order_status']] ?? 1;
         lastStatus = ns;
         updateTracker(ns);
         setBadge('metaOrderStatus', ns);
+        if (ns === 'Cancelled') {
+          var tracker = document.getElementById('orderTracker');
+          if (tracker) tracker.hidden = true;
+        }
         if (typeof window.showAquaticaToast === 'function') {
           window.showAquaticaToast('Order status updated to: ' + ns, 'success');
         }

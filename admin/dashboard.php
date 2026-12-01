@@ -7,8 +7,8 @@ require_once __DIR__ . '/../config/db_con.php';
 require_once __DIR__ . '/../customer/includes/products_data.php';
 
 // Fetch Live Stats from Database
-$totalSales = 30420.00;
-$totalOrders = 30;
+$totalSales = 0.00;
+$totalOrders = 0;
 $totalCustomers = 8;
 $productsInStock = 17;
 $lowStockCount = 4;
@@ -29,10 +29,10 @@ if ($conn) {
         $lowStockCount = max(4, (int)$row['low']);
     }
 
-    $rOrd = $conn->query("SELECT COUNT(*) AS c, SUM(total) AS s FROM orders");
+    $rOrd = $conn->query("SELECT COUNT(*) AS c, SUM(CASE WHEN order_status <> 'Cancelled' THEN total ELSE 0 END) AS s FROM orders");
     if ($rOrd && $row = $rOrd->fetch_assoc()) {
-        if ((int)$row['c'] > 0) $totalOrders = (int)$row['c'];
-        if ((float)$row['s'] > 0) $totalSales = (float)$row['s'];
+        $totalOrders = (int)$row['c'];
+        $totalSales = (float)($row['s'] ?? 0);
     }
 
     $rAllProds = $conn->query("SELECT p.id, p.name, p.price, p.stock, p.image, p.category_id, p.status, c.name AS category_name FROM products p LEFT JOIN categories c ON c.id = p.category_id ORDER BY p.id ASC");
@@ -57,17 +57,6 @@ if ($conn) {
             $recentOrders[] = $oRow;
         }
     }
-}
-
-if (empty($recentOrders)) {
-    $recentOrders = [
-        ['order_code'=>'NA-1003', 'customer_name'=>'Ramon Aquino',   'created_at'=>'2026-11-12 06:22:00', 'total'=>920.00, 'payment_status'=>'Unpaid', 'order_status'=>'Pending'],
-        ['order_code'=>'NA-1015', 'customer_name'=>'Juan Dela Cruz',  'created_at'=>'2026-11-12 03:45:00', 'total'=>410.00, 'payment_status'=>'Paid',   'order_status'=>'Ready'],
-        ['order_code'=>'NA-1013', 'customer_name'=>'Liza Bautista',   'created_at'=>'2026-11-12 01:15:00', 'total'=>215.00, 'payment_status'=>'Paid',   'order_status'=>'Ready'],
-        ['order_code'=>'NA-1011', 'customer_name'=>'Maria Santos',    'created_at'=>'2026-11-11 08:30:00', 'total'=>470.00, 'payment_status'=>'Unpaid', 'order_status'=>'Pending'],
-        ['order_code'=>'NA-1012', 'customer_name'=>'Mark Villanueva', 'created_at'=>'2026-11-10 07:10:00', 'total'=>170.00, 'payment_status'=>'Paid',   'order_status'=>'Completed'],
-        ['order_code'=>'NA-1024', 'customer_name'=>'Angelica Reyes',  'created_at'=>'2026-11-10 02:05:00', 'total'=>400.00, 'payment_status'=>'Paid',   'order_status'=>'Completed'],
-    ];
 }
 
 /**
@@ -118,7 +107,7 @@ require_once __DIR__ . '/includes/header.php';
     <div class="kpi-card">
         <div class="kpi-icon-box kpi-icon-sales"><i class="bi bi-cash-stack"></i></div>
         <div class="kpi-content">
-            <span class="kpi-value">&#8369;<?= number_format($totalSales, 2) ?></span>
+            <span class="kpi-value" id="dashboardTotalSales">&#8369;<?= number_format($totalSales, 2) ?></span>
             <span class="kpi-label">Total Sales</span>
         </div>
     </div>
@@ -126,7 +115,7 @@ require_once __DIR__ . '/includes/header.php';
     <div class="kpi-card">
         <div class="kpi-icon-box kpi-icon-orders"><i class="bi bi-receipt"></i></div>
         <div class="kpi-content">
-            <span class="kpi-value"><?= number_format($totalOrders) ?></span>
+            <span class="kpi-value" id="dashboardTotalOrders"><?= number_format($totalOrders) ?></span>
             <span class="kpi-label">Total Orders</span>
         </div>
     </div>
@@ -218,8 +207,13 @@ require_once __DIR__ . '/includes/header.php';
                         <th>STATUS</th>
                     </tr>
                 </thead>
-                <tbody>
+                <tbody id="dashboardRecentOrders">
                     <?php
+                    if (empty($recentOrders)):
+                    ?>
+                    <tr class="dashboard-empty-orders"><td colspan="6" style="text-align:center;padding:24px;color:#94a3b8;">No customer orders yet.</td></tr>
+                    <?php
+                    else:
                     foreach ($recentOrders as $ord):
                         $payStatus = $ord['payment_status'] ?? $ord['payment'] ?? 'Unpaid';
                         $ordStatus = $ord['order_status'] ?? $ord['status'] ?? 'Pending';
@@ -243,6 +237,7 @@ require_once __DIR__ . '/includes/header.php';
                         <td><span class="badge-status <?= $statClass ?>"><?= htmlspecialchars($ordStatus) ?></span></td>
                     </tr>
                     <?php endforeach; ?>
+                    <?php endif; ?>
                 </tbody>
             </table>
         </div>
@@ -386,6 +381,93 @@ function updateChartTime(val) {
     }
     window.mySalesChart.update();
 }
+</script>
+
+<script>
+(function () {
+    const tbody = document.getElementById('dashboardRecentOrders');
+    if (!tbody) return;
+
+    const numberFormat = new Intl.NumberFormat('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const dateFormat = new Intl.DateTimeFormat('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
+
+    function addCell(row, className, value) {
+        const cell = document.createElement('td');
+        if (className) cell.className = className;
+        cell.textContent = value;
+        row.appendChild(cell);
+        return cell;
+    }
+
+    function badgeClass(status, type) {
+        if (type === 'payment') return status === 'Paid' ? 'badge-paid' : 'badge-unpaid';
+        if (status === 'Ready' || status === 'Processing') return 'badge-ready';
+        if (status === 'Completed') return 'badge-completed';
+        if (status === 'Cancelled') return 'badge-cancelled';
+        return 'badge-pending';
+    }
+
+    function renderOrders(orders) {
+        tbody.replaceChildren();
+        if (!orders.length) {
+            const row = document.createElement('tr');
+            const cell = addCell(row, '', 'No customer orders yet.');
+            cell.colSpan = 6;
+            cell.style.cssText = 'text-align:center;padding:24px;color:#94a3b8;';
+            tbody.appendChild(row);
+            return;
+        }
+
+        orders.slice(0, 6).forEach(function (order) {
+            const row = document.createElement('tr');
+            addCell(row, 'table-code', order.order_code || 'NA-0000');
+            const customerCell = addCell(row, 'table-customer', '');
+            const customerName = document.createElement('span');
+            customerName.className = 'order-cust-link';
+            customerName.textContent = order.customer_name || 'Customer';
+            customerCell.appendChild(customerName);
+            const date = order.created_at ? new Date(String(order.created_at).replace(' ', 'T')) : new Date();
+            addCell(row, 'table-date', dateFormat.format(date));
+            addCell(row, 'table-total', '₱' + numberFormat.format(Number(order.total || 0)));
+
+            const paymentCell = document.createElement('td');
+            const paymentBadge = document.createElement('span');
+            paymentBadge.className = 'badge-status ' + badgeClass(order.payment_status, 'payment');
+            paymentBadge.textContent = order.payment_status || 'Unpaid';
+            paymentCell.appendChild(paymentBadge);
+            row.appendChild(paymentCell);
+
+            const statusCell = document.createElement('td');
+            const statusBadge = document.createElement('span');
+            statusBadge.className = 'badge-status ' + badgeClass(order.order_status, 'order');
+            statusBadge.textContent = order.order_status || 'Pending';
+            statusCell.appendChild(statusBadge);
+            row.appendChild(statusCell);
+            tbody.appendChild(row);
+        });
+    }
+
+    function refreshOrders() {
+        fetch('orders/process/fetch_orders.php?_=' + Date.now(), { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+            .then(function (response) { return response.json(); })
+            .then(function (result) {
+                if (!result || !result.success || !Array.isArray(result.data)) return;
+                renderOrders(result.data);
+                const totalOrders = document.getElementById('dashboardTotalOrders');
+                const totalSales = document.getElementById('dashboardTotalSales');
+                if (totalOrders && result.summary) {
+                    totalOrders.textContent = new Intl.NumberFormat('en-PH').format(Number(result.summary.total_orders || 0));
+                }
+                if (totalSales && result.summary) {
+                    totalSales.textContent = '₱' + numberFormat.format(Number(result.summary.total_sales || 0));
+                }
+            })
+            .catch(function () {});
+    }
+
+    refreshOrders();
+    window.setInterval(refreshOrders, 15000);
+})();
 </script>
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>

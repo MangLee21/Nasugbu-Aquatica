@@ -8,10 +8,37 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 require_once __DIR__ . '/../config/db_con.php';
 require_once __DIR__ . '/includes/products_data.php';
+require_once __DIR__ . '/includes/order_pricing.php';
 require_once __DIR__ . '/includes/theme.php';
 
 $current_page = 'checkout.php';
 $current_theme = currentTheme();
+
+// Refresh the signed-in customer's checkout cart from the database so the
+// displayed receipt preview uses current product prices, names, and quantities.
+if (!empty($_SESSION['user_id']) && $conn) {
+    $userId = (int)$_SESSION['user_id'];
+    $cartStmt = $conn->prepare("SELECT c.product_id, c.quantity, p.name, p.price, p.stock, p.image, p.status, cat.name AS category_name FROM cart_items c JOIN products p ON p.id = c.product_id LEFT JOIN categories cat ON cat.id = p.category_id WHERE c.user_id = ? ORDER BY c.id ASC");
+    $cartStmt->bind_param('i', $userId);
+    $cartStmt->execute();
+    $cartResult = $cartStmt->get_result();
+    $_SESSION['cart'] = [];
+    while ($row = $cartResult->fetch_assoc()) {
+        $productKey = 'P' . str_pad((string)$row['product_id'], 3, '0', STR_PAD_LEFT);
+        $_SESSION['cart'][$productKey] = [
+            'id' => $productKey,
+            'product_id' => (int)$row['product_id'],
+            'name' => $row['name'],
+            'category' => $row['category_name'] ?? 'General',
+            'price' => (float)$row['price'],
+            'image' => $row['image'] ?? '',
+            'qty' => (int)$row['quantity'],
+            'status' => $row['status'],
+            'stock' => (int)$row['stock'],
+        ];
+    }
+    $cartStmt->close();
+}
 
 // Require a non-empty cart
 $cart = $_SESSION['cart'] ?? [];
@@ -25,8 +52,20 @@ $subtotal = 0;
 foreach ($cart as $item) {
     $subtotal += (float)$item['price'] * (int)$item['qty'];
 }
-$deliveryFee = 50.00;
+$deliveryFee = aquaticaDeliveryFee((float)$subtotal);
 $grandTotal = $subtotal + $deliveryFee;
+
+$cartValidationError = null;
+foreach ($cart as $item) {
+    if (($item['status'] ?? 'Active') !== 'Active') {
+        $cartValidationError = ($item['name'] ?? 'A product') . ' is no longer available. Please remove it from your cart.';
+        break;
+    }
+    if (isset($item['stock']) && (int)$item['stock'] < (int)$item['qty']) {
+        $cartValidationError = 'There is not enough stock for ' . ($item['name'] ?? 'a product') . '. Please update your cart.';
+        break;
+    }
+}
 
 // Pre-fill from logged-in user profile if available
 $prefillName    = $_SESSION['full_name'] ?? '';
@@ -34,7 +73,7 @@ $prefillContact = $_SESSION['contact_number'] ?? '';
 $prefillEmail   = $_SESSION['email'] ?? '';
 
 // Capture any validation/toast messages passed back from place_order.php
-$errorMessage = $_SESSION['checkout_error'] ?? null;
+$errorMessage = $_SESSION['checkout_error'] ?? $cartValidationError;
 unset($_SESSION['checkout_error']);
 
 ?>
@@ -192,8 +231,8 @@ unset($_SESSION['checkout_error']);
           <h5 class="fw-bold mb-3" style="color:#0b2447;"><i class="bi bi-wallet2 me-2 text-aqua"></i>Payment Method</h5>
           <div class="row g-3">
             <div class="col-12">
-              <label class="payment-option selected">
-                <input type="radio" name="payment_method" value="Cash on Delivery" class="radio" checked required>
+              <label class="payment-option selected" for="paymentCod">
+                <input type="radio" name="payment_method" value="Cash on Delivery" id="paymentCod" class="radio" checked required>
                 <div class="payment-icon"><i class="bi bi-cash-coin"></i></div>
                 <div>
                   <div class="fw-semibold">Cash on Delivery</div>
@@ -202,15 +241,7 @@ unset($_SESSION['checkout_error']);
               </label>
             </div>
           </div>
-
-          <div class="mt-4">
-            <button type="submit" name="place_order_btn" class="btn-place-order" id="placeOrderButton">
-              <i class="bi bi-check-lg me-2"></i>Place Order
-            </button>
-          </div>
-          <div class="form-text mt-2 text-center">
-            Demo store: no real payment is processed.
-          </div>
+          <input type="hidden" name="place_order_btn" value="1">
         </form>
       </div>
     </div>
@@ -246,8 +277,13 @@ unset($_SESSION['checkout_error']);
           <span class="fw-bold fs-5">Total</span>
           <span class="fw-bold fs-5" style="color:#13568a;">₱<?= number_format($grandTotal, 2) ?></span>
         </div>
-        <a href="cart.php" class="btn btn-outline-secondary w-100 mb-2" style="border-radius:10px;font-weight:600;">Edit Cart</a>
-        <a href="shop.php" class="btn btn-outline-secondary w-100" style="border-radius:10px;font-weight:600;">Continue Shopping</a>
+        <button type="submit" form="checkoutForm" class="btn-place-order" id="placeOrderButton" <?= $cartValidationError ? 'disabled' : '' ?>>
+          <i class="bi bi-bag-check me-2"></i>Place Order
+        </button>
+        <div class="form-text mt-2 text-center">
+          <i class="bi bi-lock me-1"></i>Demo store: no real payment is processed.
+        </div>
+        <a href="cart.php" class="d-block text-center mt-3" style="color:#009eae;font-weight:600;">Edit Cart</a>
       </div>
     </div>
   </div>
@@ -262,6 +298,14 @@ document.getElementById('checkoutForm')?.addEventListener('submit', function () 
     button.disabled = true;
     button.innerHTML = '<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Placing Order...';
   }
+});
+document.querySelectorAll('input[name="payment_method"]').forEach(function (radio) {
+  radio.addEventListener('change', function () {
+    document.querySelectorAll('.payment-option').forEach(function (option) {
+      option.classList.remove('selected');
+    });
+    radio.closest('.payment-option')?.classList.add('selected');
+  });
 });
 </script>
 </body>

@@ -1,6 +1,6 @@
 <?php
 /**
- * Nasugbu Aquatica - Place Order (Cash on Delivery)
+ * Nasugbu Aquatica - Place Customer Order
  * Validates the submitted delivery info, creates an order + order items, clears the cart,
  * then redirects to the order confirmation page.
  */
@@ -8,8 +8,9 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 require_once __DIR__ . '/../../config/db_con.php';
+require_once __DIR__ . '/../includes/order_pricing.php';
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST' || empty($_POST['place_order_btn'])) {
+if ($_SERVER['REQUEST_METHOD'] !== 'POST' || ($_POST['place_order_btn'] ?? '') !== '1') {
     header('Location: ../checkout.php');
     exit;
 }
@@ -20,11 +21,17 @@ $contactNumber = trim($_POST['contact_number'] ?? '');
 $email         = trim($_POST['email'] ?? '');
 $address       = trim($_POST['delivery_address'] ?? '');
 $orderNote     = trim($_POST['order_note'] ?? '');
-$paymentMethod = 'Cash on Delivery';
+$paymentMethod = trim($_POST['payment_method'] ?? '');
 
 $cart = $_SESSION['cart'] ?? [];
 if (empty($cart)) {
     $_SESSION['checkout_error'] = 'Your cart is empty.';
+    header('Location: ../checkout.php');
+    exit;
+}
+
+if (!$conn) {
+    $_SESSION['checkout_error'] = 'The store database is unavailable. Please try again shortly.';
     header('Location: ../checkout.php');
     exit;
 }
@@ -34,6 +41,9 @@ $errors = [];
 if ($fullName === '')    $errors[] = 'Full name is required.';
 if ($contactNumber === '') $errors[] = 'Contact number is required.';
 if ($address === '')     $errors[] = 'Delivery address is required.';
+if ($paymentMethod !== 'Cash on Delivery') {
+    $errors[] = 'Please select a valid payment method.';
+}
 if (!filter_var($email, FILTER_VALIDATE_EMAIL) && $email !== '') {
     $errors[] = 'Please enter a valid email address.';
 }
@@ -42,14 +52,6 @@ if ($errors) {
     header('Location: ../checkout.php');
     exit;
 }
-
-// ---- Compute totals ----
-$subtotal = 0.0;
-foreach ($cart as $item) {
-    $subtotal += (float)$item['price'] * (int)$item['qty'];
-}
-$deliveryFee = 50.00;
-$total = $subtotal + $deliveryFee;
 
 // ---- Determine customer_id if logged in ----
 $customerId = null;
@@ -72,6 +74,51 @@ try {
     // Everything below is ONE transaction: either the order AND all its items are saved, or nothing is.
     $conn->begin_transaction();
 
+    // Re-read each cart item from the database so the receipt uses current names,
+    // prices and stock instead of values that may have gone stale in the session.
+    $productLookup = $conn->prepare("SELECT id, name, price, stock FROM products WHERE id = ? AND status = 'Active' LIMIT 1 FOR UPDATE");
+    $orderLines = [];
+    $subtotal = 0.0;
+    foreach ($cart as $cartKey => $item) {
+        $productDbId = (int)($item['product_id'] ?? 0);
+        if ($productDbId <= 0) {
+            $cartId = (string)($item['id'] ?? $cartKey);
+            if (preg_match('/(\\d+)/', $cartId, $matches)) {
+                $productDbId = (int)$matches[1];
+            }
+        }
+        if ($productDbId <= 0) {
+            throw new DomainException('A product in your cart is no longer available. Please review your cart.');
+        }
+
+        $productLookup->bind_param('i', $productDbId);
+        $productLookup->execute();
+        $product = $productLookup->get_result()->fetch_assoc();
+        if (!$product) {
+            throw new DomainException('A product in your cart is no longer available. Please review your cart.');
+        }
+
+        $quantity = max(1, (int)($item['qty'] ?? 1));
+        if ((int)$product['stock'] < $quantity) {
+            throw new DomainException($product['name'] . ' does not have enough stock for the quantity in your cart. Please update your cart.');
+        }
+
+        $unitPrice = (float)$product['price'];
+        $lineTotal = $unitPrice * $quantity;
+        $subtotal += $lineTotal;
+        $orderLines[] = [
+            'product_id' => (int)$product['id'],
+            'name' => $product['name'],
+            'quantity' => $quantity,
+            'unit_price' => $unitPrice,
+            'line_total' => $lineTotal,
+        ];
+    }
+    $productLookup->close();
+
+    $deliveryFee = aquaticaDeliveryFee((float)$subtotal);
+    $total = $subtotal + $deliveryFee;
+
     // ---- Generate order code NA-<number> (based on the highest existing number) ----
     $nextNum = 1;
     $res = $conn->query("SELECT MAX(CAST(SUBSTRING(order_code, 4) AS UNSIGNED)) AS max_num FROM orders WHERE order_code REGEXP '^NA-[0-9]+$' FOR UPDATE");
@@ -89,38 +136,27 @@ try {
     $orderId = $stmt->insert_id;
     $stmt->close();
 
-    // ---- Insert order items ----
-    // The cart uses codes like "P001" while products.id is an integer, so (int)"P001" would be 0 and break the
-    // foreign key. Look the product up by name instead; if it isn't in the DB, store NULL (allowed by the schema).
-    $findProduct = $conn->prepare("SELECT id FROM products WHERE name = ? LIMIT 1");
+    // ---- Insert order items using database product IDs and current prices ----
     $itemStmt    = $conn->prepare("INSERT INTO order_items (order_id, product_id, product_name, unit_price, quantity, line_total) VALUES (?, ?, ?, ?, ?, ?)");
 
-    foreach ($cart as $item) {
-        $name      = (string)($item['name'] ?? 'Unknown Product');
-        $qty       = max(1, (int)$item['qty']);
-        $unitPrice = (float)$item['price'];
-        $lineTotal = $unitPrice * $qty;
-
-        $productDbId = null;
-        $findProduct->bind_param("s", $name);
-        $findProduct->execute();
-        $found = $findProduct->get_result()->fetch_assoc();
-        if ($found) {
-            $productDbId = (int)$found['id'];
-        }
-
-        // bind_param needs real variables (not casts/expressions) because it binds by reference.
+    foreach ($orderLines as $line) {
+        $productDbId = $line['product_id'];
+        $name = $line['name'];
+        $unitPrice = $line['unit_price'];
+        $qty = $line['quantity'];
+        $lineTotal = $line['line_total'];
         $itemStmt->bind_param("iisdid", $orderId, $productDbId, $name, $unitPrice, $qty, $lineTotal);
         $itemStmt->execute();
     }
-    $findProduct->close();
     $itemStmt->close();
 
     $conn->commit();
 } catch (Throwable $e) {
     try { $conn->rollback(); } catch (Throwable $ignored) {}
     error_log('Nasugbu Aquatica place_order failed: ' . $e->getMessage());
-    $_SESSION['checkout_error'] = 'Failed to place your order. Please try again.';
+    $_SESSION['checkout_error'] = $e instanceof DomainException
+        ? $e->getMessage()
+        : 'Failed to place your order. Please try again.';
     header('Location: ../checkout.php');
     exit;
 }

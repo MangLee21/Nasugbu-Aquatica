@@ -57,6 +57,9 @@ $allProducts = [
      'image'=>'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTJqxHbosufh41V_YrebRuBLzKw2el-qtNmBnVGFXpsNSBbYOB_yELX5sQG&s=10'],
 ];
 
+// Keep the original catalog available only as an image fallback for existing products.
+$catalogFallbackProducts = $allProducts;
+
 if (!function_exists('resolveProductImageUrl')) {
     /**
      * Resolves a product image to a working, browser-accessible URL.
@@ -67,7 +70,7 @@ if (!function_exists('resolveProductImageUrl')) {
      *  - Store logo fallback as last resort
      */
     function resolveProductImageUrl(?string $image, string $productName = '', string|int $productId = ''): string {
-        global $allProducts;
+        global $catalogFallbackProducts;
 
         $trimmed = trim((string)$image);
 
@@ -90,16 +93,11 @@ if (!function_exists('resolveProductImageUrl')) {
         }
 
         // 3. Fallback to $allProducts catalog default if DB image is empty or missing from disk
-        if (!empty($allProducts) && ($productName !== '' || $productId !== '')) {
-            $normId = strtoupper(trim((string)$productId));
-            if ($normId !== '' && !str_starts_with($normId, 'P') && is_numeric($normId)) {
-                $normId = 'P' . str_pad($normId, 3, '0', STR_PAD_LEFT);
-            }
-
-            foreach ($allProducts as $ap) {
-                $matchId = ($normId !== '' && isset($ap['id']) && strtoupper((string)$ap['id']) === $normId);
-                $matchName = ($productName !== '' && isset($ap['name']) && strcasecmp(trim($ap['name']), trim($productName)) === 0);
-                if ($matchId || $matchName) {
+        if (!empty($catalogFallbackProducts) && $productName !== '') {
+            foreach ($catalogFallbackProducts as $ap) {
+                // Match by name only so a new database product never inherits an
+                // unrelated hardcoded image just because it has the same numeric ID.
+                if (isset($ap['name']) && strcasecmp(trim($ap['name']), trim($productName)) === 0) {
                     if (!empty($ap['image'])) {
                         return $ap['image'];
                     }
@@ -118,41 +116,59 @@ if (!function_exists('resolveProductImageUrl')) {
     }
 }
 
-// Automatically sync $allProducts with database values when $conn is available
+// Use active database products as the shop catalog so newly added products appear
+// automatically in Shop, Categories, and product details.
 if (isset($conn) && $conn instanceof mysqli && !$conn->connect_error) {
     $dbProdRes = @$conn->query("
         SELECT p.id, p.name, p.price, p.stock, p.image, p.status, c.name AS cat_name 
         FROM products p 
         LEFT JOIN categories c ON c.id = p.category_id 
         WHERE p.status = 'Active' 
-        ORDER BY p.id ASC
+        ORDER BY p.created_at DESC, p.id DESC
     ");
     if ($dbProdRes) {
-        $dbMapById = [];
-        $dbMapByName = [];
+        $databaseProducts = [];
         while ($dRow = $dbProdRes->fetch_assoc()) {
-            $pKey = 'P' . str_pad((string)$dRow['id'], 3, '0', STR_PAD_LEFT);
-            $dbMapById[$pKey] = $dRow;
-            $dbMapByName[strtolower(trim($dRow['name']))] = $dRow;
+            $databaseProducts[] = [
+                'id'       => 'P' . str_pad((string)$dRow['id'], 3, '0', STR_PAD_LEFT),
+                'name'     => $dRow['name'],
+                'category' => $dRow['cat_name'] ?? 'General',
+                'price'    => (float)$dRow['price'],
+                'stock'    => (int)$dRow['stock'],
+                'fit'      => 'cover',
+                'image'    => $dRow['image'] ?? '',
+            ];
+        }
+        $allProducts = $databaseProducts;
+    }
+
+    $dbCategoryRes = @$conn->query("
+        SELECT c.name, c.icon, COUNT(p.id) AS product_count
+        FROM categories c
+        LEFT JOIN products p ON p.category_id = c.id AND p.status = 'Active'
+        GROUP BY c.id, c.name, c.icon
+        ORDER BY c.id ASC
+    ");
+    if ($dbCategoryRes) {
+        $categoryDefaultsByName = [];
+        foreach ($categories as $defaultCategory) {
+            $categoryDefaultsByName[strtolower($defaultCategory['name'])] = $defaultCategory;
         }
 
-        foreach ($allProducts as &$ap) {
-            $matched = $dbMapById[$ap['id']] ?? $dbMapByName[strtolower(trim($ap['name']))] ?? null;
-            if ($matched) {
-                $ap['price'] = (float)$matched['price'];
-                $ap['stock'] = (int)$matched['stock'];
-                if (!empty($matched['cat_name'])) {
-                    $ap['category'] = $matched['cat_name'];
-                }
-                if (!empty($matched['image'])) {
-                    $resolved = resolveProductImageUrl($matched['image'], $matched['name'], $matched['id']);
-                    if (!empty($resolved)) {
-                        $ap['image'] = $resolved;
-                    }
-                }
-            }
+        $databaseCategories = [];
+        while ($cRow = $dbCategoryRes->fetch_assoc()) {
+            $default = $categoryDefaultsByName[strtolower($cRow['name'])] ?? [];
+            $count = (int)$cRow['product_count'];
+            $databaseCategories[] = [
+                'name'  => $cRow['name'],
+                'slug'  => $cRow['name'],
+                'icon'  => $cRow['icon'] ?: ($default['icon'] ?? 'bi-tag'),
+                'emoji' => $default['emoji'] ?? '🐠',
+                'count' => $count . ' product' . ($count === 1 ? '' : 's'),
+                'image' => $default['image'] ?? 'https://images.unsplash.com/photo-1535591273668-578e31182c4f?w=900',
+            ];
         }
-        unset($ap);
+        $categories = $databaseCategories;
     }
 }
 

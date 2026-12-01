@@ -4,6 +4,7 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 require_once __DIR__ . '/../config/db_con.php';
 require_once __DIR__ . '/includes/products_data.php';
+require_once __DIR__ . '/includes/order_pricing.php';
 require_once __DIR__ . '/includes/theme.php';
 
 $current_page = 'cart.php';
@@ -67,6 +68,9 @@ $subtotal = 0;
 foreach ($cart as $item) {
     $subtotal += $item['price'] * $item['qty'];
 }
+$deliveryFee = aquaticaDeliveryFee((float)$subtotal);
+$cartTotal = $subtotal + $deliveryFee;
+$amountToFreeDelivery = max(0, AQUATICA_FREE_DELIVERY_THRESHOLD - $subtotal);
 ?>
 <!DOCTYPE html>
 <html lang="en" data-theme="<?= htmlspecialchars($current_theme) ?>" data-bs-theme="<?= htmlspecialchars($current_theme) ?>">
@@ -207,14 +211,19 @@ foreach ($cart as $item) {
             <span class="fw-semibold">₱<?= number_format($subtotal, 2) ?></span>
           </div>
           <div class="d-flex justify-content-between mb-3">
-            <span class="text-muted">Shipping</span>
-            <span class="text-success fw-semibold">Calculated at checkout</span>
+            <span class="text-muted">Delivery fee</span>
+            <span class="fw-semibold"><?= $deliveryFee > 0 ? '₱' . number_format($deliveryFee, 2) : '<span class="text-success">Free</span>' ?></span>
           </div>
           <hr>
           <div class="d-flex justify-content-between mb-4">
             <span class="fw-bold fs-5 cart-summary-total-label">Total</span>
-            <span class="fw-bold fs-5 cart-summary-total-value">₱<?= number_format($subtotal, 2) ?></span>
+            <span class="fw-bold fs-5 cart-summary-total-value">₱<?= number_format($cartTotal, 2) ?></span>
           </div>
+          <?php if ($amountToFreeDelivery > 0): ?>
+            <p class="small text-muted mb-3">Add ₱<?= number_format($amountToFreeDelivery, 2) ?> more for free delivery.</p>
+          <?php else: ?>
+            <p class="small text-success fw-semibold mb-3">Your order qualifies for free delivery.</p>
+          <?php endif; ?>
           <a href="checkout.php" class="btn-checkout">Proceed to Checkout</a>
           <a href="shop.php" class="btn btn-outline-secondary w-100 mt-2" style="border-radius:12px;font-weight:600;">Continue Shopping</a>
         </div>
